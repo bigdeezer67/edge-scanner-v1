@@ -1,0 +1,63 @@
+{
+  "current": {
+    "live_trading_enabled": false,
+    "maximum_entry_price": 0.7,
+    "maximum_market_exposure_pct": 15.0,
+    "maximum_open_positions": 10,
+    "maximum_total_exposure_pct": 40.0,
+    "minimum_convergence": 55.6,
+    "minimum_decision_score": 66.2,
+    "minimum_execution_readiness": 20.0,
+    "minimum_opportunity_tier": "WATCH",
+    "minimum_pressure": 0.0,
+    "minimum_wallet_quality": 47.8,
+    "optimizer_run_id": "b4516629e58d",
+    "paper_only": true,
+    "updated_at": 1785099766,
+    "updated_by": "walk_forward_portfolio_optimizer_ui",
+    "version": 2
+  },
+  "history": [
+    {
+      "applied": {
+        "live_trading_enabled": false,
+        "maximum_entry_price": 0.7,
+        "maximum_market_exposure_pct": 15.0,
+        "maximum_open_positions": 10,
+        "maximum_total_exposure_pct": 40.0,
+        "minimum_convergence": 55.6,
+        "minimum_decision_score": 66.2,
+        "minimum_execution_readiness": 20.0,
+        "minimum_opportunity_tier": "WATCH",
+        "minimum_pressure": 0.0,
+        "minimum_wallet_quality": 47.8,
+        "optimizer_run_id": "b4516629e58d",
+        "paper_only": true,
+        "updated_at": 1785099766,
+        "updated_by": "walk_forward_portfolio_optimizer_ui",
+        "version": 2
+      },
+      "changed_at": 1785099766,
+      "changed_by": "walk_forward_portfolio_optimizer_ui",
+      "optimizer_run_id": "b4516629e58d",
+      "previous": {
+        "live_trading_enabled": false,
+        "maximum_entry_price": 0.92,
+        "maximum_market_exposure_pct": 15.0,
+        "maximum_open_positions": 10,
+        "maximum_total_exposure_pct": 40.0,
+        "minimum_convergence": 0.0,
+        "minimum_decision_score": 52.0,
+        "minimum_execution_readiness": 20.0,
+        "minimum_opportunity_tier": "WATCH",
+        "minimum_pressure": 0.0,
+        "minimum_wallet_quality": 0.0,
+        "optimizer_run_id": null,
+        "paper_only": true,
+        "updated_at": null,
+        "updated_by": "defaults",
+        "version": 1
+      }
+    }
+  ]
+}

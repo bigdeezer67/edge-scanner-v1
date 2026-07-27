@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% set summary = paper_portfolio.summary|default({}) %}
+{% set account = paper_portfolio.account|default({}) %}
+{% set open_positions = paper_portfolio.open_positions|default([]) %}
+{% set closed_trades = paper_portfolio.closed_trades|default([]) %}
+{% set equity_history = paper_portfolio.equity_history|default([]) %}
+
+<header class="topbar">
+    <div>
+        <h1>NEXORA PAPER FUND</h1>
+        <p>Live simulated portfolio, position tracking, and verified performance</p>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <a href="/" class="view-link" style="font-weight:600;">
+            ← Dashboard
+        </a>
+
+        <a href="/decision-history" class="view-link" style="font-weight:600;">
+            📈 Decision History
+        </a>
+
+        <a href="/paper-analytics" class="view-link" style="font-weight:600;">
+            📊 Analytics
+        </a>
+
+        <a href="/strategy-optimizer" class="view-link" style="font-weight:600;">
+            🧠 Optimizer
+        </a>
+
+        <div class="status">
+            <div class="status-dot"></div>
+            <div>
+                <strong>PAPER LIVE</strong><br>
+                <small>Lifecycle Engine Online</small>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div
+    style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+        gap:16px;
+        margin-bottom:20px;
+    "
+>
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Total Equity</small>
+        <h2 style="margin:8px 0 0;">
+            ${{ "%.2f"|format(summary.total_equity|default(0)) }}
+        </h2>
+    </div>
+
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Available Cash</small>
+        <h2 style="margin:8px 0 0;">
+            ${{ "%.2f"|format(summary.cash_balance|default(0)) }}
+        </h2>
+    </div>
+
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Reserved Capital</small>
+        <h2 style="margin:8px 0 0;">
+            ${{ "%.2f"|format(summary.reserved_balance|default(0)) }}
+        </h2>
+    </div>
+
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Realized P/L</small>
+        <h2
+            style="
+                margin:8px 0 0;
+                color:{% if summary.realized_pnl|default(0) >= 0 %}#00d084{% else %}#ff4d6d{% endif %};
+            "
+        >
+            ${{ "%.2f"|format(summary.realized_pnl|default(0)) }}
+        </h2>
+    </div>
+
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Unrealized P/L</small>
+        <h2
+            style="
+                margin:8px 0 0;
+                color:{% if summary.unrealized_pnl|default(0) >= 0 %}#00d084{% else %}#ff4d6d{% endif %};
+            "
+        >
+            ${{ "%.2f"|format(summary.unrealized_pnl|default(0)) }}
+        </h2>
+    </div>
+
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Open Positions</small>
+        <h2 style="margin:8px 0 0;">
+            {{ summary.open_positions|default(0) }}
+        </h2>
+    </div>
+
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Closed Trades</small>
+        <h2 style="margin:8px 0 0;">
+            {{ summary.closed_trades|default(0) }}
+        </h2>
+    </div>
+
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Win Rate</small>
+        <h2 style="margin:8px 0 0;">
+            {{ summary.win_rate|default(0) }}%
+        </h2>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Equity Curve</h2>
+            <small>Cash plus the current value of all open positions</small>
+        </div>
+
+        <span>{{ equity_history|length }} Snapshots</span>
+    </div>
+
+    {% if equity_history %}
+        <div style="height:320px;">
+            <canvas id="paperEquityChart"></canvas>
+        </div>
+    {% else %}
+        <div class="wallet-row">
+            <div>
+                Equity snapshots will appear after the paper lifecycle runs.
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Open Positions</h2>
+            <small>Marked to the newest locally stored market prices</small>
+        </div>
+
+        <span>{{ open_positions|length }} Open</span>
+    </div>
+
+    {% if open_positions %}
+    <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;min-width:1100px;">
+            <thead>
+                <tr
+                    style="
+                        color:#95a5bd;
+                        font-size:12px;
+                        text-align:left;
+                        border-bottom:1px solid #263244;
+                    "
+                >
+                    <th style="padding:14px 12px;">Market</th>
+                    <th style="padding:14px 12px;">Outcome</th>
+                    <th style="padding:14px 12px;">Tier</th>
+                    <th style="padding:14px 12px;">Score</th>
+                    <th style="padding:14px 12px;">Entry</th>
+                    <th style="padding:14px 12px;">Current</th>
+                    <th style="padding:14px 12px;">Size</th>
+                    <th style="padding:14px 12px;">Shares</th>
+                    <th style="padding:14px 12px;">P/L</th>
+                    <th style="padding:14px 12px;">ROI</th>
+                    <th style="padding:14px 12px;">Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for position in open_positions %}
+                <tr style="border-bottom:1px solid #1f2a39;font-size:13px;">
+                    <td style="padding:14px 12px;max-width:300px;">
+                        <strong style="overflow-wrap:anywhere;">
+                            {{ position.market_slug }}
+                        </strong>
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ position.outcome }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ position.opportunity_tier }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ position.decision_score }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ "%.4f"|format(position.entry_price or 0) }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ "%.4f"|format(position.current_price or position.entry_price or 0) }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        ${{ "%.2f"|format(position.position_size or 0) }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ "%.4f"|format(position.shares or 0) }}
+                    </td>
+
+                    <td
+                        style="
+                            padding:14px 12px;
+                            font-weight:700;
+                            color:{% if position.unrealized_pnl|default(0) >= 0 %}#00d084{% else %}#ff4d6d{% endif %};
+                        "
+                    >
+                        ${{ "%.2f"|format(position.unrealized_pnl or 0) }}
+                    </td>
+
+                    <td
+                        style="
+                            padding:14px 12px;
+                            font-weight:700;
+                            color:{% if position.roi_pct|default(0) >= 0 %}#00d084{% else %}#ff4d6d{% endif %};
+                        "
+                    >
+                        {{ "%.2f"|format(position.roi_pct or 0) }}%
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        <span style="color:#4da3ff;font-weight:700;">
+                            {{ position.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="wallet-row">
+        <div>No qualified paper positions are open right now.</div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Closed Trades</h2>
+            <small>Resolved positions and final simulated returns</small>
+        </div>
+
+        <span>{{ closed_trades|length }} Displayed</span>
+    </div>
+
+    {% if closed_trades %}
+    <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;min-width:1000px;">
+            <thead>
+                <tr
+                    style="
+                        color:#95a5bd;
+                        font-size:12px;
+                        text-align:left;
+                        border-bottom:1px solid #263244;
+                    "
+                >
+                    <th style="padding:14px 12px;">Market</th>
+                    <th style="padding:14px 12px;">Outcome</th>
+                    <th style="padding:14px 12px;">Entry</th>
+                    <th style="padding:14px 12px;">Exit</th>
+                    <th style="padding:14px 12px;">Size</th>
+                    <th style="padding:14px 12px;">P/L</th>
+                    <th style="padding:14px 12px;">ROI</th>
+                    <th style="padding:14px 12px;">Result</th>
+                    <th style="padding:14px 12px;">Reason</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for trade in closed_trades %}
+                <tr style="border-bottom:1px solid #1f2a39;font-size:13px;">
+                    <td style="padding:14px 12px;max-width:300px;">
+                        <strong style="overflow-wrap:anywhere;">
+                            {{ trade.market_slug }}
+                        </strong>
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ trade.outcome }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ "%.4f"|format(trade.entry_price or 0) }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ "%.4f"|format(trade.exit_price or 0) }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        ${{ "%.2f"|format(trade.position_size or 0) }}
+                    </td>
+
+                    <td
+                        style="
+                            padding:14px 12px;
+                            font-weight:700;
+                            color:{% if trade.realized_pnl|default(0) >= 0 %}#00d084{% else %}#ff4d6d{% endif %};
+                        "
+                    >
+                        ${{ "%.2f"|format(trade.realized_pnl or 0) }}
+                    </td>
+
+                    <td
+                        style="
+                            padding:14px 12px;
+                            font-weight:700;
+                            color:{% if trade.roi_pct|default(0) >= 0 %}#00d084{% else %}#ff4d6d{% endif %};
+                        "
+                    >
+                        {{ "%.2f"|format(trade.roi_pct or 0) }}%
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {% if trade.result == "WIN" %}
+                            <span style="color:#00d084;font-weight:800;">WIN</span>
+                        {% else %}
+                            <span style="color:#ff4d6d;font-weight:800;">LOSS</span>
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ trade.close_reason }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="wallet-row">
+        <div>Closed paper trades will appear when markets resolve.</div>
+    </div>
+    {% endif %}
+</div>
+
+{% if equity_history %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const canvas = document.getElementById("paperEquityChart");
+
+    if (!canvas || typeof Chart === "undefined") {
+        return;
+    }
+
+    const timestamps = {{ equity_history | map(attribute='snapshot_created_at') | list | tojson }};
+    const labels = timestamps.map(ts => new Date(ts * 1000).toLocaleString());
+
+    const values = {{ equity_history | map(attribute='total_equity') | list | tojson }};
+
+    new Chart(canvas, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Total Equity",
+                    data: values,
+                    tension: 0.25,
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#c7d0df"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#95a5bd",
+                        maxTicksLimit: 8
+                    },
+                    grid: {
+                        color: "#ffffff0a"
+                    }
+                },
+                y: {
+                    ticks: {
+                        color: "#95a5bd"
+                    },
+                    grid: {
+                        color: "#ffffff0a"
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+
+{% endblock %}

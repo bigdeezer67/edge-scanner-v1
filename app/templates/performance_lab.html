@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% set decisions = performance_lab.decision_performance %}
+{% set paper = performance_lab.paper_performance %}
+{% set ds = decisions.summary %}
+{% set ps = paper.summary %}
+
+<header class="topbar">
+    <div>
+        <h1>NEXORA PERFORMANCE LAB</h1>
+        <p>Evidence-driven decision quality and paper-trading analytics</p>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <a href="/" class="view-link">← Dashboard</a>
+        <a href="/decision-history" class="view-link">📈 Decision History</a>
+        <a href="/paper-portfolio" class="view-link">💼 Paper Portfolio</a>
+
+        <div class="status">
+            <div class="status-dot"></div>
+            <div>
+                <strong>ANALYTICS LIVE</strong><br>
+                <small>Resolved outcomes only</small>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin-bottom:24px;">
+    {% set cards = [
+        ("Resolved Decisions", ds.resolved_decisions|default(0), ""),
+        ("Decision Accuracy", (ds.accuracy|default(0)) ~ "%", "#4da3ff"),
+        ("Closed Paper Trades", ps.closed_trades|default(0), ""),
+        ("Paper Win Rate", (ps.win_rate|default(0)) ~ "%", "#00d084"),
+        ("Realized P/L", "$" ~ ("%.2f"|format(ps.realized_pnl|default(0))), "#00d084" if ps.realized_pnl|default(0) >= 0 else "#ff4d6d"),
+        ("Average ROI", (ps.average_roi|default(0)) ~ "%", "#00d084" if ps.average_roi|default(0) >= 0 else "#ff4d6d"),
+        ("Portfolio ROI", (ps.portfolio_roi|default(0)) ~ "%", "#00d084" if ps.portfolio_roi|default(0) >= 0 else "#ff4d6d"),
+        ("Tier-Aware Samples", ds.tier_metrics_available|default(0), "")
+    ] %}
+
+    {% for label, value, color in cards %}
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">{{ label }}</small>
+        <h2 style="margin:8px 0 0;{% if color %}color:{{ color }};{% endif %}">
+            {{ value }}
+        </h2>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="dashboard-grid">
+    <div>
+        {% set sections = [
+            ("Decision Accuracy by Score", "Tests whether higher scores perform better", decisions.by_score_band),
+            ("Smart Money Index", "Accuracy by wallet-intelligence strength", decisions.by_smart_money_index),
+            ("Elite Consensus", "Accuracy by high-tier wallet agreement", decisions.by_elite_consensus),
+            ("Institutional Capital", "Accuracy by ELITE and PRO capital concentration", decisions.by_institutional_capital)
+        ] %}
+
+        {% for title, subtitle, rows in sections %}
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>{{ title }}</h2>
+                    <small>{{ subtitle }}</small>
+                </div>
+            </div>
+
+            {% for row in rows %}
+            <div class="wallet-row">
+                <div>
+                    <strong>{{ row.label }}</strong><br>
+                    <small>{{ row.decisions }} decisions</small>
+                </div>
+                <div style="text-align:right;">
+                    <strong>{{ row.accuracy }}%</strong><br>
+                    <small>{{ row.wins }}W / {{ row.losses }}L</small>
+                </div>
+            </div>
+            {% else %}
+            <div class="wallet-row"><div>Not enough resolved data yet.</div></div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div>
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Best Evidence</h2>
+                    <small>Requires at least five resolved samples</small>
+                </div>
+            </div>
+
+            {% if decisions.strongest_group %}
+            <div class="signal-card" style="border-left:4px solid #00d084;">
+                <small style="color:#95a5bd;">{{ decisions.strongest_group.dimension }}</small>
+                <h2 style="margin:8px 0;">{{ decisions.strongest_group.label }}</h2>
+                <strong style="color:#00d084;font-size:24px;">
+                    {{ decisions.strongest_group.accuracy }}%
+                </strong>
+                <div style="color:#95a5bd;margin-top:8px;">
+                    {{ decisions.strongest_group.decisions }} decisions
+                </div>
+            </div>
+            {% else %}
+            <div class="wallet-row"><div>More resolved tier-aware samples are needed.</div></div>
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Weakest Evidence</h2>
+                    <small>Potential filter or penalty candidate</small>
+                </div>
+            </div>
+
+            {% if decisions.weakest_group %}
+            <div class="signal-card" style="border-left:4px solid #ff4d6d;">
+                <small style="color:#95a5bd;">{{ decisions.weakest_group.dimension }}</small>
+                <h2 style="margin:8px 0;">{{ decisions.weakest_group.label }}</h2>
+                <strong style="color:#ff4d6d;font-size:24px;">
+                    {{ decisions.weakest_group.accuracy }}%
+                </strong>
+                <div style="color:#95a5bd;margin-top:8px;">
+                    {{ decisions.weakest_group.decisions }} decisions
+                </div>
+            </div>
+            {% else %}
+            <div class="wallet-row"><div>More resolved samples are needed.</div></div>
+            {% endif %}
+        </div>
+
+        {% set side_sections = [
+            ("Entry Price Accuracy", decisions.by_entry_price),
+            ("Market Categories", decisions.by_market_category)
+        ] %}
+
+        {% for title, rows in side_sections %}
+        <div class="panel">
+            <div class="panel-header"><h2>{{ title }}</h2></div>
+
+            {% for row in rows %}
+            <div class="wallet-row">
+                <div>
+                    <strong>{{ row.label }}</strong><br>
+                    <small>{{ row.decisions }} decisions</small>
+                </div>
+                <div style="text-align:right;">
+                    <strong>{{ row.accuracy }}%</strong><br>
+                    <small>{{ row.wins }}W / {{ row.losses }}L</small>
+                </div>
+            </div>
+            {% else %}
+            <div class="wallet-row"><div>No resolved data yet.</div></div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Paper Trading by Opportunity Tier</h2>
+            <small>Realized profitability from closed simulated trades</small>
+        </div>
+    </div>
+
+    {% if paper.by_opportunity_tier %}
+    <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;min-width:850px;">
+            <thead>
+                <tr style="color:#95a5bd;text-align:left;font-size:12px;border-bottom:1px solid #263244;">
+                    <th style="padding:14px 12px;">Tier</th>
+                    <th style="padding:14px 12px;">Trades</th>
+                    <th style="padding:14px 12px;">Win Rate</th>
+                    <th style="padding:14px 12px;">Average ROI</th>
+                    <th style="padding:14px 12px;">Portfolio ROI</th>
+                    <th style="padding:14px 12px;">Realized P/L</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in paper.by_opportunity_tier %}
+                <tr style="border-bottom:1px solid #1f2a39;">
+                    <td style="padding:14px 12px;font-weight:700;">{{ row.label }}</td>
+                    <td style="padding:14px 12px;">{{ row.trades }}</td>
+                    <td style="padding:14px 12px;">{{ row.win_rate }}%</td>
+                    <td style="padding:14px 12px;">{{ row.average_roi }}%</td>
+                    <td style="padding:14px 12px;">{{ row.portfolio_roi }}%</td>
+                    <td style="padding:14px 12px;font-weight:700;color:{% if row.realized_pnl >= 0 %}#00d084{% else %}#ff4d6d{% endif %};">
+                        ${{ "%.2f"|format(row.realized_pnl) }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="wallet-row"><div>Closed paper trades will populate this section.</div></div>
+    {% endif %}
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Paper Performance by Market Category</h2>
+            <small>Where the simulated strategy earns or loses money</small>
+        </div>
+    </div>
+
+    {% for row in paper.by_market_category %}
+    <div class="wallet-row">
+        <div>
+            <strong>{{ row.label }}</strong><br>
+            <small>{{ row.trades }} trades · {{ row.win_rate }}% win rate</small>
+        </div>
+        <div style="text-align:right;">
+            <strong style="color:{% if row.realized_pnl >= 0 %}#00d084{% else %}#ff4d6d{% endif %};">
+                ${{ "%.2f"|format(row.realized_pnl) }}
+            </strong><br>
+            <small>{{ row.average_roi }}% average ROI</small>
+        </div>
+    </div>
+    {% else %}
+    <div class="wallet-row"><div>No closed category-level paper data yet.</div></div>
+    {% endfor %}
+</div>
+
+{% endblock %}

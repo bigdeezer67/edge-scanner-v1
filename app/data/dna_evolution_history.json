@@ -1,0 +1,167 @@
+[
+  {
+    "created_at": 1785101620,
+    "duration_ms": 234.65,
+    "profiles": [
+      {
+        "key": "balanced",
+        "label": "Balanced",
+        "settings": {
+          "maximum_entry_price": 0.686,
+          "minimum_convergence": 63.9,
+          "minimum_decision_score": 66.9,
+          "minimum_opportunity_tier": "WATCH",
+          "minimum_pressure": 2.9,
+          "minimum_wallet_quality": 50.4
+        },
+        "validation": {
+          "generalization_score": 91.1,
+          "label": "VALIDATED",
+          "passed": true,
+          "validation_score": 92.9
+        },
+        "validation_metrics": {
+          "avg_pnl": 7.309,
+          "avg_roi_pct": 12.292,
+          "losses": 11,
+          "max_drawdown": 120.78,
+          "net_pnl": 226.58,
+          "profit_factor": 1.485,
+          "trades": 31,
+          "win_rate": 64.52,
+          "wins": 20
+        }
+      },
+      {
+        "key": "profit",
+        "label": "Maximum Profit",
+        "settings": {
+          "maximum_entry_price": 0.7,
+          "minimum_convergence": 57.9,
+          "minimum_decision_score": 62.0,
+          "minimum_opportunity_tier": "WATCH",
+          "minimum_pressure": 0.0,
+          "minimum_wallet_quality": 39.5
+        },
+        "validation": {
+          "generalization_score": 100.0,
+          "label": "VALIDATED",
+          "passed": true,
+          "validation_score": 87.7
+        },
+        "validation_metrics": {
+          "avg_pnl": 3.362,
+          "avg_roi_pct": 11.127,
+          "losses": 42,
+          "max_drawdown": 193.4,
+          "net_pnl": 356.4,
+          "profit_factor": 1.295,
+          "trades": 106,
+          "win_rate": 60.38,
+          "wins": 64
+        }
+      },
+      {
+        "key": "low_drawdown",
+        "label": "Low Drawdown",
+        "settings": {
+          "maximum_entry_price": 0.698,
+          "minimum_convergence": 63.9,
+          "minimum_decision_score": 66.9,
+          "minimum_opportunity_tier": "WATCH",
+          "minimum_pressure": 0.9,
+          "minimum_wallet_quality": 50.4
+        },
+        "validation": {
+          "generalization_score": 91.1,
+          "label": "VALIDATED",
+          "passed": true,
+          "validation_score": 92.9
+        },
+        "validation_metrics": {
+          "avg_pnl": 7.309,
+          "avg_roi_pct": 12.292,
+          "losses": 11,
+          "max_drawdown": 120.78,
+          "net_pnl": 226.58,
+          "profit_factor": 1.485,
+          "trades": 31,
+          "win_rate": 64.52,
+          "wins": 20
+        }
+      },
+      {
+        "key": "high_frequency",
+        "label": "Higher Frequency",
+        "settings": {
+          "maximum_entry_price": 0.686,
+          "minimum_convergence": 63.9,
+          "minimum_decision_score": 66.9,
+          "minimum_opportunity_tier": "WATCH",
+          "minimum_pressure": 2.9,
+          "minimum_wallet_quality": 46.3
+        },
+        "validation": {
+          "generalization_score": 92.1,
+          "label": "VALIDATED",
+          "passed": true,
+          "validation_score": 93.0
+        },
+        "validation_metrics": {
+          "avg_pnl": 7.467,
+          "avg_roi_pct": 13.798,
+          "losses": 12,
+          "max_drawdown": 154.75,
+          "net_pnl": 253.87,
+          "profit_factor": 1.475,
+          "trades": 34,
+          "win_rate": 64.71,
+          "wins": 22
+        }
+      },
+      {
+        "key": "high_confidence",
+        "label": "Highest Confidence",
+        "settings": {
+          "maximum_entry_price": 0.684,
+          "minimum_convergence": 63.9,
+          "minimum_decision_score": 65.0,
+          "minimum_opportunity_tier": "WATCH",
+          "minimum_pressure": 0.9,
+          "minimum_wallet_quality": 44.6
+        },
+        "validation": {
+          "generalization_score": 96.4,
+          "label": "VALIDATED",
+          "passed": true,
+          "validation_score": 92.2
+        },
+        "validation_metrics": {
+          "avg_pnl": 5.711,
+          "avg_roi_pct": 10.896,
+          "losses": 17,
+          "max_drawdown": 191.65,
+          "net_pnl": 262.71,
+          "profit_factor": 1.411,
+          "trades": 46,
+          "win_rate": 63.04,
+          "wins": 29
+        }
+      }
+    ],
+    "run_id": "39c85276606a",
+    "sample": {
+      "analyzed": 637,
+      "requested": 750,
+      "train_pct": 70,
+      "training_trades": 445,
+      "validation_trades": 192
+    },
+    "search": {
+      "generations": 6,
+      "population": 120,
+      "unique_candidates": 570,
+      "validated_candidates": 129
+    }
+  }
+]

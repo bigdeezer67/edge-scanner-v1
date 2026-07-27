@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+{% set b = optimizer.baseline|default({}) %}
+{% set r = optimizer.recommended|default({}) %}
+{% set imp = optimizer.expected_improvement|default({}) %}
+{% set train = optimizer.training|default({}) %}
+{% set val = optimizer.validation|default({}) %}
+{% set train_b = train.baseline|default({}) %}
+{% set train_o = train.optimized|default({}) %}
+{% set val_b = val.baseline|default({}) %}
+{% set val_o = val.optimized|default({}) %}
+
+<header class="topbar">
+  <div>
+    <h1>PORTFOLIO OPTIMIZER</h1>
+    <p>Strategy DNA Generator · walk-forward validation · paper-only research</p>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <a class="view-link" href="/">← Dashboard</a>
+    <a class="view-link" href="/research-lab">Research Lab</a>
+    <a class="view-link" href="/strategy-optimizer">Threshold Optimizer</a>
+  </div>
+</header>
+
+{% if message %}<div class="panel" style="border:1px solid #00d084;margin-bottom:18px"><strong>{{ message }}</strong></div>{% endif %}
+
+<div class="panel">
+  <form method="get" action="/portfolio-optimizer" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+    <label style="display:grid;gap:6px">Trade sample
+      <select name="limit" style="padding:10px;background:#121a26;color:#fff;border:1px solid #263244;border-radius:8px">
+        {% for n in [500,750,1000] %}<option value="{{n}}" {% if limit==n %}selected{% endif %}>Last {{n}}</option>{% endfor %}
+      </select>
+    </label>
+    <label style="display:grid;gap:6px">Training split
+      <select name="train_pct" style="padding:10px;background:#121a26;color:#fff;border:1px solid #263244;border-radius:8px">
+        {% for n in [60,65,70,75,80] %}<option value="{{n}}" {% if train_pct==n %}selected{% endif %}>{{n}}% train / {{100-n}}% validation</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit" style="padding:11px 18px;font-weight:800;border-radius:8px">Discover & Validate DNA</button>
+    <small>Run {{ optimizer.run_id }} · {{ optimizer.duration_ms }} ms</small>
+  </form>
+</div>
+
+{% if optimizer.status != 'ok' %}
+<div class="panel"><h2>{{ optimizer.message|default('Optimizer unavailable.') }}</h2></div>
+{% else %}
+
+<div class="panel" style="border:1px solid {% if val.passed %}#00d084{% elif val.status == 'partial' %}#ffcc66{% else %}#ff5577{% endif %};margin-top:18px">
+  <div style="display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap">
+    <div>
+      <small>OUT-OF-SAMPLE GATE</small>
+      <h1 style="margin:5px 0;color:{% if val.passed %}#00d084{% elif val.status == 'partial' %}#ffcc66{% else %}#ff5577{% endif %}">{{ val.label }}</h1>
+      <p style="margin:0">Strategy discovered on {{ optimizer.sample.training_trades }} older trades and tested unchanged on {{ optimizer.sample.validation_trades }} newer trades.</p>
+    </div>
+    <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;text-align:right">
+      <div>
+        <small>Validation Score</small>
+        <h1 style="margin:5px 0">{{ val.validation_score }}/100</h1>
+      </div>
+      <div>
+        <small>Generalization Score</small>
+        <h1 style="margin:5px 0">{{ val.generalization_score }}%</h1>
+        <small>Apply gate: {% if optimizer.apply_allowed %}OPEN{% else %}LOCKED{% endif %}</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0">
+  {% for label,value,suffix in [
+    ('Confidence',optimizer.confidence_score,'%'),
+    ('Training trades',optimizer.sample.training_trades,''),
+    ('Validation trades',optimizer.sample.validation_trades,''),
+    ('Validation retained',val_o.trades,''),
+    ('Validation PF',val_o.profit_factor,''),
+    ('Validation P/L',val_o.net_pnl,'')
+  ] %}
+  <div class="panel" style="margin:0"><small>{{label}}</small><h2>{% if label == 'Validation P/L' %}${% endif %}{{value}}{{suffix}}</h2></div>
+  {% endfor %}
+</div>
+
+<div class="panel" style="border:1px solid #1f8fff">
+  <div class="panel-header"><div><h2>STRATEGY DNA</h2><small>Discovered on training data only</small></div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+    {% for label,key in [('Decision Score','decision_score'),('Wallet Quality','wallet_quality'),('Convergence','convergence'),('Pressure','pressure'),('Entry Price','entry_price'),('Tier','tier')] %}
+    <div style="padding:14px;border:1px solid #263244;border-radius:10px"><small>{{label}}</small><h2 style="margin:5px 0">{{optimizer.strategy_dna[key]}}</h2></div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Walk-Forward Results</h2>
+  <div style="overflow:auto">
+    <table style="width:100%;min-width:850px;border-collapse:collapse;text-align:center">
+      <thead><tr><th style="text-align:left;padding:10px">Dataset</th><th>Trades</th><th>Win Rate</th><th>Net P/L</th><th>Avg P/L</th><th>Avg ROI</th><th>Profit Factor</th><th>Max Drawdown</th></tr></thead>
+      <tbody>
+        {% for label,m in [('Training · Active',train_b),('Training · DNA',train_o),('Validation · Active',val_b),('Validation · DNA',val_o)] %}
+        <tr style="border-top:1px solid #263244"><td style="text-align:left;padding:11px"><b>{{label}}</b></td><td>{{m.trades}}</td><td>{{m.win_rate}}%</td><td>${{m.net_pnl}}</td><td>${{m.avg_pnl}}</td><td>{{m.avg_roi_pct}}%</td><td>{{m.profit_factor}}</td><td>${{m.max_drawdown}}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:18px">
+  <div class="panel"><h2>Current Strategy · Full Sample</h2><p>Trades: <b>{{b.trades}}</b></p><p>Win rate: <b>{{b.win_rate}}%</b></p><p>Net P/L: <b>${{b.net_pnl}}</b></p><p>Profit factor: <b>{{b.profit_factor}}</b></p><p>Max drawdown: <b>${{b.max_drawdown}}</b></p></div>
+  <div class="panel"><h2>Validated DNA · Full Simulation</h2><p>Trades: <b>{{r.trades}}</b></p><p>Win rate: <b>{{r.win_rate}}%</b></p><p>Net P/L: <b>${{r.net_pnl}}</b></p><p>Profit factor: <b>{{r.profit_factor}}</b></p><p>Max drawdown: <b>${{r.max_drawdown}}</b></p></div>
+</div>
+
+<div class="panel">
+  <h2>Validation Gate Checks</h2>
+  <div style="display:grid;gap:10px">
+    {% for check in val.checks %}
+    <div style="padding:12px;border:1px solid #263244;border-radius:9px;display:flex;justify-content:space-between;gap:14px;align-items:center">
+      <div><b>{{check.label}}</b><br><small>{{check.detail}}</small></div>
+      {% if check.informational %}
+      <strong style="color:#63b3ff">INFO</strong>
+      {% else %}
+      <strong style="color:{% if check.passed %}#00d084{% else %}#ff5577{% endif %}">{% if check.passed %}PASS{% else %}FAIL{% endif %}</strong>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Validation Score Breakdown</h2>
+  <p style="color:#95a5bd">A candidate needs at least {{ val.validation_score_minimum }}/100 plus the hard safety floors for sample size, profitability, drawdown, and generalization.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+    {% for label,key,max_points in [('Profitability','profitability',30),('Risk-adjusted','risk_adjusted',20),('Drawdown','drawdown',20),('Generalization','generalization',20),('Sample','sample',10)] %}
+    <div style="padding:14px;border:1px solid #263244;border-radius:10px"><small>{{label}}</small><h2 style="margin:5px 0">{{val.score_breakdown[key]}} / {{max_points}}</h2></div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel"><h2>Combined Changes</h2><div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:10px">Setting</th><th>Current</th><th>Recommended</th></tr></thead><tbody>{% for x in optimizer.changes %}<tr style="border-top:1px solid #263244"><td style="padding:11px"><b>{{x.label}}</b></td><td style="text-align:center">{{x.current}}</td><td style="text-align:center">{{x.recommended}}</td></tr>{% else %}<tr><td colspan="3" style="padding:14px">Current profile is strongest in the training sample.</td></tr>{% endfor %}</tbody></table></div></div>
+
+<div class="panel" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+  <form method="post" action="/portfolio-optimizer/apply">
+    <input type="hidden" name="limit" value="{{limit}}"><input type="hidden" name="train_pct" value="{{train_pct}}"><input type="hidden" name="run_id" value="{{optimizer.run_id}}"><input type="hidden" name="recommendation_fingerprint" value="{{optimizer.recommendation_fingerprint}}">
+    {% for key,value in optimizer.recommended_settings.items() %}{% if key in ['minimum_decision_score','minimum_wallet_quality','minimum_convergence','minimum_pressure','maximum_entry_price','minimum_opportunity_tier','minimum_execution_readiness','maximum_open_positions','maximum_market_exposure_pct','maximum_total_exposure_pct'] %}<input type="hidden" name="{{key}}" value="{{value}}">{% endif %}{% endfor %}
+    <button type="submit" {% if not optimizer.apply_allowed %}disabled{% endif %} style="padding:12px 18px;font-weight:800;border-radius:8px">Apply Validated DNA to Paper</button>
+  </form>
+  <strong style="color:#ffcc66">LIVE TRADING: DISABLED</strong>
+  {% if not optimizer.apply_allowed %}<small>Application remains locked until out-of-sample validation passes.</small>{% endif %}
+</div>
+
+<div class="panel"><h2>Top Training Candidates + Unseen Results</h2><div style="overflow:auto"><table style="width:100%;min-width:1100px;border-collapse:collapse"><thead><tr><th>Rank</th><th>Tier</th><th>Score</th><th>Wallet</th><th>Conv.</th><th>Pressure</th><th>Entry</th><th>Train Trades</th><th>Train PF</th><th>Train P/L</th><th>Validation Trades</th><th>Validation PF</th><th>Validation P/L</th></tr></thead><tbody>{% for x in optimizer.top_candidates %}<tr style="border-top:1px solid #263244;text-align:center"><td style="padding:10px">#{{x.rank}}</td><td>{{x.settings.minimum_opportunity_tier}}</td><td>{{x.settings.minimum_decision_score}}</td><td>{{x.settings.minimum_wallet_quality}}</td><td>{{x.settings.minimum_convergence}}</td><td>{{x.settings.minimum_pressure}}</td><td>{{x.settings.maximum_entry_price}}</td><td>{{x.training_metrics.trades}}</td><td>{{x.training_metrics.profit_factor}}</td><td>${{x.training_metrics.net_pnl}}</td><td>{{x.validation_metrics.trades}}</td><td>{{x.validation_metrics.profit_factor}}</td><td>${{x.validation_metrics.net_pnl}}</td></tr>{% endfor %}</tbody></table></div></div>
+
+{% for note in optimizer.notes %}<p style="font-size:12px;color:#95a5bd">• {{note}}</p>{% endfor %}
+{% endif %}
+{% endblock %}

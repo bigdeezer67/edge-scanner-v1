@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.replay-shell{max-width:1550px;margin:0 auto;padding:26px}.replay-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}.replay-kicker{font-size:12px;font-weight:900;letter-spacing:.13em;color:#56b8ff}.replay-title{font-size:38px;margin:6px 0}.replay-sub{max-width:900px;color:#96a5ba;line-height:1.55}.replay-badge{display:inline-block;padding:8px 12px;border-radius:999px;border:1px solid rgba(86,184,255,.45);background:rgba(86,184,255,.08);color:#74c6ff;font-weight:900}.replay-panel{background:#101822;border:1px solid #273548;border-radius:16px;padding:18px;margin-top:16px}.replay-controls{display:grid;grid-template-columns:minmax(180px,260px) 1fr auto auto auto;gap:12px;align-items:end}.replay-controls label{display:grid;gap:6px;color:#9daabd;font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:800}.replay-controls select,.replay-controls input{padding:11px;border:1px solid #2d3d53;border-radius:9px;background:#0c131d;color:#fff}.replay-btn{border:1px solid #344861;border-radius:9px;background:#172334;color:#fff;padding:11px 16px;font-weight:850;cursor:pointer}.replay-btn.primary{background:#168fff;border-color:#168fff}.replay-btn:disabled{opacity:.45;cursor:not-allowed}.replay-progress{width:100%}.replay-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:16px}.replay-card{grid-column:span 2;background:#101822;border:1px solid #273548;border-radius:14px;padding:15px}.replay-card small{color:#8290a5;text-transform:uppercase;letter-spacing:.07em;font-weight:800}.replay-card b{display:block;font-size:25px;margin-top:6px}.replay-stage{display:grid;grid-template-columns:minmax(340px,1fr) minmax(400px,1.25fr);gap:16px;margin-top:16px}.replay-timeline{background:#101822;border:1px solid #273548;border-radius:16px;overflow:hidden}.replay-list{max-height:690px;overflow:auto}.replay-row{padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:start}.replay-row:hover,.replay-row.active{background:rgba(40,151,255,.09)}.replay-row.future{opacity:.25}.replay-row .time{color:#70c4ff;font-family:monospace}.replay-row .kind{font-size:10px;padding:4px 7px;border-radius:999px;background:#1b2a3d;text-transform:uppercase;font-weight:900}.replay-detail{background:#101822;border:1px solid #273548;border-radius:16px;padding:20px;min-height:420px}.replay-detail h2{margin-top:4px}.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}.detail-cell{background:rgba(255,255,255,.035);border-radius:10px;padding:12px}.detail-cell small{display:block;color:#8290a5}.detail-cell b{font-size:18px}.reason-list{color:#aeb9c9;line-height:1.6}.empty{color:#8d9bad;text-align:center;padding:50px 20px}.good{color:#00d084}.bad{color:#ff6b81}.warn{color:#ffd166}@media(max-width:1050px){.replay-card{grid-column:span 4}.replay-stage{grid-template-columns:1fr}.replay-controls{grid-template-columns:1fr 1fr 1fr}.replay-progress{grid-column:1/-1}}@media(max-width:650px){.replay-shell{padding:15px}.replay-card{grid-column:span 6}.replay-controls{grid-template-columns:1fr 1fr}.replay-progress{grid-column:1/-1}.replay-title{font-size:30px}.replay-row{grid-template-columns:65px 1fr}.replay-row .kind{display:none}}
+</style>
+<div class="replay-shell">
+  <div class="replay-head">
+    <div><div class="replay-kicker">NEXORA V1 · HISTORICAL AUDIT MODE</div><h1 class="replay-title">Strategy Replay</h1><p class="replay-sub">Replay persisted decisions and paper-trade lifecycle events in the order Nexora recorded them. The replay never recalculates history with today's DNA and cannot modify the runtime.</p></div>
+    <div><span class="replay-badge">READ ONLY · UTC</span><br><br><a href="/">← Command Center</a></div>
+  </div>
+
+  <section class="replay-panel">
+    <form method="get" class="replay-controls" id="replayForm">
+      <label>Replay date<select name="date" id="dateSelect">{% for item in replay.available_dates %}<option value="{{ item.date }}" {% if item.date == replay.date %}selected{% endif %}>{{ item.date }} · {{ item.evidence_count }} records</option>{% else %}<option value="{{ replay.date }}">{{ replay.date }}</option>{% endfor %}</select></label>
+      <label class="replay-progress">Timeline<input type="range" id="timelineRange" min="0" max="{{ [replay.events|length - 1, 0]|max }}" value="0" {% if not replay.events %}disabled{% endif %}></label>
+      <button class="replay-btn" type="button" id="stepBack">◀ Step</button>
+      <button class="replay-btn primary" type="button" id="playButton">▶ Play</button>
+      <button class="replay-btn" type="button" id="stepForward">Step ▶</button>
+    </form>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap"><label style="color:#9daabd">Speed <select id="speedSelect" style="margin-left:7px;padding:7px;background:#0c131d;color:#fff;border:1px solid #2d3d53;border-radius:7px"><option value="1200">1×</option><option value="650" selected>2×</option><option value="260">5×</option><option value="80">15×</option></select></label><span id="playStatus" style="color:#8190a6">Paused</span><span id="eventCounter" style="color:#8190a6"></span></div>
+  </section>
+
+  <div class="replay-grid">
+    <div class="replay-card"><small>Events</small><b>{{ replay.metrics.events }}</b></div><div class="replay-card"><small>Markets</small><b>{{ replay.metrics.markets or 0 }}</b></div><div class="replay-card"><small>Decisions</small><b>{{ replay.metrics.decisions }}</b></div><div class="replay-card"><small>Positions opened</small><b>{{ replay.metrics.positions_opened }}</b></div><div class="replay-card"><small>Positions closed</small><b>{{ replay.metrics.positions_closed }}</b></div><div class="replay-card"><small>Realized P/L</small><b class="{% if replay.metrics.realized_pnl > 0 %}good{% elif replay.metrics.realized_pnl < 0 %}bad{% endif %}">${{ '%+.2f'|format(replay.metrics.realized_pnl) }}</b></div>
+  </div>
+
+  <div class="replay-stage">
+    <section class="replay-timeline"><div style="padding:15px;border-bottom:1px solid #273548"><b>{{ replay.date }} UTC Timeline</b></div><div class="replay-list" id="eventList">{% for event in replay.events %}<div class="replay-row future" data-index="{{ loop.index0 }}"><div class="time">{{ event.time }}</div><div><b>{{ event.title }}</b><div style="color:#8f9db1;font-size:13px;margin-top:4px">{{ event.summary }}</div></div><span class="kind">{{ event.kind }}</span></div>{% else %}<div class="empty">{{ replay.message }}</div>{% endfor %}</div></section>
+    <section class="replay-detail" id="detailPanel"><div class="empty">{% if replay.events %}Press Play or select an event to inspect exactly what Nexora recorded.{% else %}No replay evidence exists for this date.{% endif %}</div></section>
+  </div>
+  <section class="replay-panel"><b>Replay integrity</b>{% for note in replay.notes or [] %}<p style="color:#8f9db1;margin-bottom:0">• {{ note }}</p>{% endfor %}</section>
+</div>
+<script id="replayData" type="application/json">{{ replay.events|tojson }}</script>
+<script>
+(() => {
+  const events = JSON.parse(document.getElementById('replayData').textContent || '[]');
+  const rows = [...document.querySelectorAll('.replay-row[data-index]')];
+  const range = document.getElementById('timelineRange');
+  const detail = document.getElementById('detailPanel');
+  const play = document.getElementById('playButton');
+  const status = document.getElementById('playStatus');
+  const counter = document.getElementById('eventCounter');
+  const speed = document.getElementById('speedSelect');
+  let index = events.length ? 0 : -1;
+  let timer = null;
+  const esc = value => String(value ?? '—').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  const moneyClass = n => Number(n) > 0 ? 'good' : Number(n) < 0 ? 'bad' : '';
+  function render(i, scroll=true){
+    if(!events.length) return;
+    index = Math.max(0, Math.min(i, events.length - 1)); range.value = index;
+    rows.forEach((row,n)=>{row.classList.toggle('active',n===index);row.classList.toggle('future',n>index)});
+    const e=events[index], features=e.features||{};
+    const cells=[];
+    const add=(label,value,cls='')=>{if(value!==undefined&&value!==null&&value!=='') cells.push(`<div class="detail-cell"><small>${esc(label)}</small><b class="${cls}">${esc(value)}</b></div>`)};
+    add('Time',`${e.time} UTC`); add('Type',e.event_type); add('Outcome',e.outcome); add('Decision score',e.score); add('Grade',e.grade); add('Entry price',e.entry_price); add('Exit price',e.exit_price); add('Position size',e.position_size !== undefined ? `$${Number(e.position_size).toFixed(2)}` : null); add('Realized P/L',e.realized_pnl !== undefined ? `$${Number(e.realized_pnl).toFixed(2)}` : null,moneyClass(e.realized_pnl)); add('ROI',e.roi_pct !== undefined ? `${Number(e.roi_pct).toFixed(2)}%` : null,moneyClass(e.roi_pct)); add('Wallet quality',features.wallet_quality); add('Wallet count',features.wallet_count); add('Convergence',features.convergence); add('Pressure',features.pressure); add('Entry value',features.entry_value); add('Regime',e.regime); add('Tier',e.opportunity_tier);
+    const reasons=(e.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('');
+    detail.innerHTML=`<div class="replay-kicker">${esc(e.kind)} · ${esc(e.market_slug || e.market_id || 'unknown market')}</div><h2>${esc(e.title)}</h2><p style="color:#a8b4c5;line-height:1.6">${esc(e.summary)}</p><div class="detail-grid">${cells.join('')}</div>${reasons?`<h3>Recorded reasons</h3><ul class="reason-list">${reasons}</ul>`:''}<p style="color:#718096;font-size:12px;margin-top:18px">Signal ${esc(e.signal_uuid || '—')} · Event ${esc(e.id)}</p>`;
+    counter.textContent=`Event ${index+1} of ${events.length}`;
+    if(scroll) rows[index]?.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+  function stop(){if(timer) clearInterval(timer);timer=null;play.textContent='▶ Play';status.textContent='Paused'}
+  function start(){if(!events.length)return;if(index>=events.length-1) render(0);stop();play.textContent='⏸ Pause';status.textContent='Playing';timer=setInterval(()=>{if(index>=events.length-1){stop();status.textContent='Replay complete';return}render(index+1)},Number(speed.value))}
+  play?.addEventListener('click',()=>timer?stop():start()); document.getElementById('stepBack')?.addEventListener('click',()=>{stop();render(index-1)}); document.getElementById('stepForward')?.addEventListener('click',()=>{stop();render(index+1)}); range?.addEventListener('input',()=>{stop();render(Number(range.value))}); speed?.addEventListener('change',()=>{if(timer)start()}); rows.forEach((row,n)=>row.addEventListener('click',()=>{stop();render(n,false)})); document.getElementById('dateSelect')?.addEventListener('change',()=>document.getElementById('replayForm').submit()); if(events.length) render(0,false);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+[
+  {
+    "confidence": 93.0,
+    "detail": "Continue paper validation; approximately 66 more unseen trades are recommended.",
+    "fingerprint": "challenger:Validated challenger ready:2026-07-26",
+    "id": "evt-1785103270771",
+    "timestamp": 1785103270,
+    "title": "Validated challenger ready",
+    "type": "challenger"
+  },
+  {
+    "confidence": 93.0,
+    "detail": "Nexora reviewed 639 closed paper trades. The active sample has a 1.031 profit factor and $221.62 net P/L. A validated challenger has enough unseen trades for manual review. Nexora has not applied it. The strongest current factor separation is Wallet quality (lower values show a 0.33 PF difference).",
+    "fingerprint": "report:Daily research report generated:2026-07-26",
+    "id": "evt-1785103270771",
+    "timestamp": 1785103270,
+    "title": "Daily research report generated",
+    "type": "report"
+  }
+]

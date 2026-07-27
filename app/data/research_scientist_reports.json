@@ -1,0 +1,426 @@
+[
+  {
+    "active_strategy": {
+      "live_trading_enabled": false,
+      "maximum_entry_price": 0.7,
+      "maximum_market_exposure_pct": 15.0,
+      "maximum_open_positions": 10,
+      "maximum_total_exposure_pct": 40.0,
+      "minimum_convergence": 55.6,
+      "minimum_decision_score": 66.2,
+      "minimum_execution_readiness": 20.0,
+      "minimum_opportunity_tier": "WATCH",
+      "minimum_pressure": 0.0,
+      "minimum_wallet_quality": 47.8,
+      "optimizer_run_id": "b4516629e58d",
+      "paper_only": true,
+      "updated_at": 1785099766,
+      "updated_by": "walk_forward_portfolio_optimizer_ui",
+      "version": 2
+    },
+    "automation_permissions": {
+      "apply_dna": false,
+      "change_thresholds": false,
+      "execute_trades": false,
+      "modify_runtime": false
+    },
+    "challenger": {
+      "active_version": 2,
+      "best": {
+        "created_at": 1785101620,
+        "metrics": {
+          "avg_pnl": 7.467,
+          "avg_roi_pct": 13.798,
+          "losses": 12,
+          "max_drawdown": 154.75,
+          "net_pnl": 253.87,
+          "profit_factor": 1.475,
+          "trades": 34,
+          "win_rate": 64.71,
+          "wins": 22
+        },
+        "profile": "Higher Frequency",
+        "run_id": "39c85276606a",
+        "settings": {
+          "maximum_entry_price": 0.686,
+          "minimum_convergence": 63.9,
+          "minimum_decision_score": 66.9,
+          "minimum_opportunity_tier": "WATCH",
+          "minimum_pressure": 2.9,
+          "minimum_wallet_quality": 46.3
+        },
+        "validation": {
+          "generalization_score": 92.1,
+          "label": "VALIDATED",
+          "passed": true,
+          "validation_score": 93.0
+        }
+      },
+      "recommendation": "Continue paper validation; approximately 66 more unseen trades are recommended.",
+      "status": "ready"
+    },
+    "drift": {
+      "confidence": 92.0,
+      "detected": false,
+      "label": "STABLE",
+      "likely_cause": "No material deterioration found.",
+      "status": "healthy",
+      "windows": [
+        {
+          "current": {
+            "average_pnl": 9.555,
+            "expectancy": 9.555,
+            "losses": 16,
+            "max_drawdown": 251.85,
+            "net_pnl": 477.75,
+            "profit_factor": 1.837,
+            "trades": 50,
+            "win_rate": 68.0,
+            "wins": 34
+          },
+          "drawdown_change": 164.44,
+          "enough_data": true,
+          "pf_change": 0.016,
+          "pnl_change": 223.03,
+          "previous": {
+            "average_pnl": 5.094,
+            "expectancy": 5.094,
+            "losses": 19,
+            "max_drawdown": 87.41,
+            "net_pnl": 254.72,
+            "profit_factor": 1.821,
+            "trades": 50,
+            "win_rate": 62.0,
+            "wins": 31
+          },
+          "win_rate_change": 6.0,
+          "window": 50
+        },
+        {
+          "current": {
+            "average_pnl": 7.325,
+            "expectancy": 7.325,
+            "losses": 35,
+            "max_drawdown": 251.85,
+            "net_pnl": 732.47,
+            "profit_factor": 1.831,
+            "trades": 100,
+            "win_rate": 65.0,
+            "wins": 65
+          },
+          "drawdown_change": -84.04,
+          "enough_data": true,
+          "pf_change": 1.03,
+          "pnl_change": 910.74,
+          "previous": {
+            "average_pnl": -1.783,
+            "expectancy": -1.783,
+            "losses": 44,
+            "max_drawdown": 335.89,
+            "net_pnl": -178.27,
+            "profit_factor": 0.801,
+            "trades": 100,
+            "win_rate": 56.0,
+            "wins": 56
+          },
+          "win_rate_change": 9.0,
+          "window": 100
+        },
+        {
+          "current": {
+            "average_pnl": 2.821,
+            "expectancy": 2.821,
+            "losses": 99,
+            "max_drawdown": 335.89,
+            "net_pnl": 705.36,
+            "profit_factor": 1.323,
+            "trades": 250,
+            "win_rate": 60.4,
+            "wins": 151
+          },
+          "drawdown_change": -51.15,
+          "enough_data": true,
+          "pf_change": 0.308,
+          "pnl_change": 677.77,
+          "previous": {
+            "average_pnl": 0.11,
+            "expectancy": 0.11,
+            "losses": 96,
+            "max_drawdown": 387.04,
+            "net_pnl": 27.59,
+            "profit_factor": 1.015,
+            "trades": 250,
+            "win_rate": 61.6,
+            "wins": 154
+          },
+          "win_rate_change": -1.2,
+          "window": 250
+        }
+      ]
+    },
+    "factor_analysis": [
+      {
+        "direction": "lower",
+        "edge": -0.332,
+        "high": {
+          "average_pnl": 0.123,
+          "expectancy": 0.123,
+          "losses": 93,
+          "max_drawdown": 389.05,
+          "net_pnl": 30.84,
+          "profit_factor": 1.016,
+          "trades": 250,
+          "win_rate": 62.8,
+          "wins": 157
+        },
+        "key": "wallet_quality",
+        "label": "Wallet quality",
+        "low": {
+          "average_pnl": 2.808,
+          "expectancy": 2.808,
+          "losses": 102,
+          "max_drawdown": 157.16,
+          "net_pnl": 702.11,
+          "profit_factor": 1.348,
+          "trades": 250,
+          "win_rate": 59.2,
+          "wins": 148
+        },
+        "split": 57.0
+      },
+      {
+        "direction": "higher",
+        "edge": 0.269,
+        "high": {
+          "average_pnl": 2.979,
+          "expectancy": 2.979,
+          "losses": 101,
+          "max_drawdown": 323.53,
+          "net_pnl": 750.65,
+          "profit_factor": 1.251,
+          "trades": 252,
+          "win_rate": 59.92,
+          "wins": 151
+        },
+        "key": "decision_score",
+        "label": "Decision score",
+        "low": {
+          "average_pnl": -0.071,
+          "expectancy": -0.071,
+          "losses": 94,
+          "max_drawdown": 156.02,
+          "net_pnl": -17.7,
+          "profit_factor": 0.982,
+          "trades": 248,
+          "win_rate": 62.1,
+          "wins": 154
+        },
+        "split": 63.77
+      },
+      {
+        "direction": "higher",
+        "edge": 0.222,
+        "high": {
+          "average_pnl": 2.343,
+          "expectancy": 2.343,
+          "losses": 137,
+          "max_drawdown": 346.35,
+          "net_pnl": 726.26,
+          "profit_factor": 1.23,
+          "trades": 310,
+          "win_rate": 55.81,
+          "wins": 173
+        },
+        "key": "entry_value",
+        "label": "Entry value",
+        "low": {
+          "average_pnl": 0.035,
+          "expectancy": 0.035,
+          "losses": 58,
+          "max_drawdown": 202.3,
+          "net_pnl": 6.69,
+          "profit_factor": 1.008,
+          "trades": 190,
+          "win_rate": 69.47,
+          "wins": 132
+        },
+        "split": 100.0
+      },
+      {
+        "direction": "higher",
+        "edge": 0.04,
+        "high": {
+          "average_pnl": 1.845,
+          "expectancy": 1.845,
+          "losses": 86,
+          "max_drawdown": 358.55,
+          "net_pnl": 464.85,
+          "profit_factor": 1.201,
+          "trades": 252,
+          "win_rate": 65.87,
+          "wins": 166
+        },
+        "key": "convergence_score",
+        "label": "Convergence",
+        "low": {
+          "average_pnl": 1.081,
+          "expectancy": 1.081,
+          "losses": 109,
+          "max_drawdown": 180.85,
+          "net_pnl": 268.1,
+          "profit_factor": 1.161,
+          "trades": 248,
+          "win_rate": 56.05,
+          "wins": 139
+        },
+        "split": 61.7
+      },
+      {
+        "direction": "higher",
+        "edge": 0.011,
+        "high": {
+          "average_pnl": 1.809,
+          "expectancy": 1.809,
+          "losses": 86,
+          "max_drawdown": 331.26,
+          "net_pnl": 452.33,
+          "profit_factor": 1.189,
+          "trades": 250,
+          "win_rate": 65.6,
+          "wins": 164
+        },
+        "key": "pressure_score",
+        "label": "Pressure",
+        "low": {
+          "average_pnl": 1.122,
+          "expectancy": 1.122,
+          "losses": 109,
+          "max_drawdown": 154.99,
+          "net_pnl": 280.62,
+          "profit_factor": 1.178,
+          "trades": 250,
+          "win_rate": 56.4,
+          "wins": 141
+        },
+        "split": 57.3
+      }
+    ],
+    "generated_at": 1785103454,
+    "generated_date": "2026-07-26",
+    "mode": "research_only",
+    "narrative": "Nexora reviewed 639 closed paper trades. The active sample has a 1.031 profit factor and $221.62 net P/L. A validated challenger has enough unseen trades for manual review. Nexora has not applied it. The strongest current factor separation is Wallet quality (lower values show a 0.33 PF difference).",
+    "paper_only": true,
+    "recommendation": {
+      "action": "REVIEW CHALLENGER",
+      "confidence": 93.0,
+      "manual_approval_required": true,
+      "text": "A validated challenger has enough unseen trades for manual review. Nexora has not applied it. The strongest current factor separation is Wallet quality (lower values show a 0.33 PF difference)."
+    },
+    "regime": {
+      "confidence": 51.9,
+      "explanation": "Nexora currently classifies conditions as Trending.",
+      "key": "TRENDING",
+      "label": "Trending",
+      "reasons": [
+        "Sideways / Mixed: 439 recent trades",
+        "Trending: 183 recent trades",
+        "Strong Consensus: 8 recent trades"
+      ]
+    },
+    "report_id": "rs-1785103454",
+    "status": "ok",
+    "summary": {
+      "overall": {
+        "average_pnl": 0.347,
+        "expectancy": 0.347,
+        "losses": 256,
+        "max_drawdown": 785.6,
+        "net_pnl": 221.62,
+        "profit_factor": 1.031,
+        "trades": 639,
+        "win_rate": 59.94,
+        "wins": 383
+      },
+      "recent_100": {
+        "average_pnl": 7.325,
+        "expectancy": 7.325,
+        "losses": 35,
+        "max_drawdown": 251.85,
+        "net_pnl": 732.47,
+        "profit_factor": 1.831,
+        "trades": 100,
+        "win_rate": 65.0,
+        "wins": 65
+      },
+      "recent_50": {
+        "average_pnl": 9.555,
+        "expectancy": 9.555,
+        "losses": 16,
+        "max_drawdown": 251.85,
+        "net_pnl": 477.75,
+        "profit_factor": 1.837,
+        "trades": 50,
+        "win_rate": 68.0,
+        "wins": 34
+      },
+      "strongest_factor": {
+        "direction": "lower",
+        "edge": -0.332,
+        "high": {
+          "average_pnl": 0.123,
+          "expectancy": 0.123,
+          "losses": 93,
+          "max_drawdown": 389.05,
+          "net_pnl": 30.84,
+          "profit_factor": 1.016,
+          "trades": 250,
+          "win_rate": 62.8,
+          "wins": 157
+        },
+        "key": "wallet_quality",
+        "label": "Wallet quality",
+        "low": {
+          "average_pnl": 2.808,
+          "expectancy": 2.808,
+          "losses": 102,
+          "max_drawdown": 157.16,
+          "net_pnl": 702.11,
+          "profit_factor": 1.348,
+          "trades": 250,
+          "win_rate": 59.2,
+          "wins": 148
+        },
+        "split": 57.0
+      },
+      "weakest_factor": {
+        "direction": "higher",
+        "edge": 0.011,
+        "high": {
+          "average_pnl": 1.809,
+          "expectancy": 1.809,
+          "losses": 86,
+          "max_drawdown": 331.26,
+          "net_pnl": 452.33,
+          "profit_factor": 1.189,
+          "trades": 250,
+          "win_rate": 65.6,
+          "wins": 164
+        },
+        "key": "pressure_score",
+        "label": "Pressure",
+        "low": {
+          "average_pnl": 1.122,
+          "expectancy": 1.122,
+          "losses": 109,
+          "max_drawdown": 154.99,
+          "net_pnl": 280.62,
+          "profit_factor": 1.178,
+          "trades": 250,
+          "win_rate": 56.4,
+          "wins": 141
+        },
+        "split": 57.3
+      }
+    }
+  }
+]

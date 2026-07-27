@@ -628,3 +628,50 @@ transform:scale(.8);
     width: 100% !important;
     height: 260px !important;
 }
+
+.feed-row-new {
+    animation: feedSlideIn .45s ease-out;
+    border-left: 3px solid #00d084;
+    padding-left: 14px;
+}
+
+@keyframes feedSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+        background: rgba(0, 208, 132, .12);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        background: transparent;
+    }
+}
+
+.feed-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    background: rgba(0, 208, 132, .14);
+    color: #00d084;
+}
+
+.feed-market {
+    color: #9fb0cb;
+    max-width: 340px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.feed-price {
+    font-size: 15px;
+}
+
+.feed-size {
+    color: var(--muted);
+}

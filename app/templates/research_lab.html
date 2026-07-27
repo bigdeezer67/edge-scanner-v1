@@ -1,0 +1,1104 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .research-shell {
+        --research-green: #00d084;
+        --research-red: #ff4d6d;
+        --research-blue: #4da3ff;
+        --research-gold: #f5c451;
+        --research-muted: #95a5bd;
+        --research-border: rgba(255, 255, 255, 0.08);
+    }
+
+    .research-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .research-topbar h1 {
+        margin: 0;
+        font-size: clamp(28px, 4vw, 42px);
+    }
+
+    .research-topbar p {
+        margin: 7px 0 0;
+        color: var(--research-muted);
+    }
+
+    .research-nav {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .research-link,
+    .research-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1px solid var(--research-border);
+        border-radius: 10px;
+        padding: 9px 13px;
+        background: rgba(255, 255, 255, 0.035);
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+    }
+
+    .research-button:hover,
+    .research-link:hover {
+        border-color: rgba(0, 208, 132, 0.55);
+    }
+
+    .research-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--research-green);
+        font-weight: 800;
+    }
+
+    .research-status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 12px currentColor;
+    }
+
+    .research-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .research-card {
+        min-width: 0;
+        padding: 17px;
+        border: 1px solid var(--research-border);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.035);
+    }
+
+    .research-card small {
+        display: block;
+        color: var(--research-muted);
+        margin-bottom: 8px;
+        font-weight: 650;
+    }
+
+    .research-card strong {
+        font-size: 25px;
+        line-height: 1.1;
+    }
+
+    .research-card .subtext {
+        color: var(--research-muted);
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .research-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+
+    .research-panel {
+        min-width: 0;
+        border: 1px solid var(--research-border);
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.027);
+        overflow: hidden;
+    }
+
+    .research-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 17px 18px;
+        border-bottom: 1px solid var(--research-border);
+    }
+
+    .research-panel-header h2 {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .research-panel-header small {
+        color: var(--research-muted);
+    }
+
+    .research-panel-body {
+        padding: 16px 18px;
+    }
+
+    .research-chart {
+        width: 100%;
+        height: 300px;
+        display: block;
+    }
+
+    .research-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .research-tab {
+        border: 1px solid var(--research-border);
+        background: rgba(255, 255, 255, 0.035);
+        color: inherit;
+        border-radius: 999px;
+        padding: 7px 11px;
+        cursor: pointer;
+        font-weight: 700;
+    }
+
+    .research-tab.active {
+        border-color: rgba(77, 163, 255, 0.65);
+        background: rgba(77, 163, 255, 0.14);
+        color: var(--research-blue);
+    }
+
+    .research-table-wrap {
+        overflow-x: auto;
+    }
+
+    .research-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+    }
+
+    .research-table th,
+    .research-table td {
+        text-align: left;
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--research-border);
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .research-table th {
+        color: var(--research-muted);
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    .research-table tbody tr {
+        cursor: pointer;
+    }
+
+    .research-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .positive {
+        color: var(--research-green) !important;
+    }
+
+    .negative {
+        color: var(--research-red) !important;
+    }
+
+    .neutral {
+        color: var(--research-muted) !important;
+    }
+
+    .research-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 850;
+        letter-spacing: 0.04em;
+    }
+
+    .research-badge.win {
+        color: var(--research-green);
+        background: rgba(0, 208, 132, 0.12);
+        border: 1px solid rgba(0, 208, 132, 0.25);
+    }
+
+    .research-badge.loss {
+        color: var(--research-red);
+        background: rgba(255, 77, 109, 0.12);
+        border: 1px solid rgba(255, 77, 109, 0.25);
+    }
+
+    .research-badge.reliable {
+        color: var(--research-blue);
+        background: rgba(77, 163, 255, 0.12);
+        border: 1px solid rgba(77, 163, 255, 0.25);
+    }
+
+    .research-badge.early {
+        color: var(--research-gold);
+        background: rgba(245, 196, 81, 0.12);
+        border: 1px solid rgba(245, 196, 81, 0.25);
+    }
+
+    .research-insight-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .research-insight {
+        padding: 13px;
+        border: 1px solid var(--research-border);
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.025);
+    }
+
+    .research-insight strong {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .research-insight p {
+        margin: 0;
+        color: var(--research-muted);
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .research-filter-row {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .research-input,
+    .research-select {
+        border: 1px solid var(--research-border);
+        border-radius: 9px;
+        background: rgba(0, 0, 0, 0.2);
+        color: inherit;
+        padding: 8px 10px;
+        font: inherit;
+    }
+
+    .research-modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(0, 0, 0, 0.72);
+        padding: 22px;
+        overflow-y: auto;
+    }
+
+    .research-modal-backdrop.open {
+        display: block;
+    }
+
+    .research-modal {
+        width: min(850px, 100%);
+        margin: 35px auto;
+        border: 1px solid var(--research-border);
+        border-radius: 16px;
+        background: #101722;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+    }
+
+    .research-modal-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 12px;
+    }
+
+    .research-loading {
+        padding: 55px 20px;
+        text-align: center;
+        color: var(--research-muted);
+    }
+
+    .research-error {
+        padding: 14px;
+        border: 1px solid rgba(255, 77, 109, 0.35);
+        border-radius: 10px;
+        color: var(--research-red);
+        background: rgba(255, 77, 109, 0.08);
+    }
+
+    @media (max-width: 950px) {
+        .research-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="research-shell">
+    <header class="research-topbar">
+        <div>
+            <h1>NEXORA RESEARCH LAB</h1>
+            <p>Historical performance, signal attribution, and trade replay</p>
+        </div>
+
+        <div class="research-nav">
+            <a href="/" class="research-link">← Dashboard</a>
+            <a href="/paper-portfolio" class="research-link">💼 Paper Fund</a>
+            <button id="refreshResearch" class="research-button" type="button">
+                ↻ Refresh
+            </button>
+            <span class="research-status">
+                <span class="research-status-dot"></span>
+                <span id="researchStatusText">Loading</span>
+            </span>
+        </div>
+    </header>
+
+    <div id="researchError"></div>
+
+    <section class="research-metrics">
+        <div class="research-card">
+            <small>Total Equity</small>
+            <strong id="metricEquity">—</strong>
+            <div class="subtext" id="metricAccountReturn">Account return —</div>
+        </div>
+        <div class="research-card">
+            <small>Net Realized P/L</small>
+            <strong id="metricNetPnl">—</strong>
+            <div class="subtext" id="metricTotalTrades">— trades</div>
+        </div>
+        <div class="research-card">
+            <small>Win Rate</small>
+            <strong id="metricWinRate">—</strong>
+            <div class="subtext" id="metricRecord">—</div>
+        </div>
+        <div class="research-card">
+            <small>Profit Factor</small>
+            <strong id="metricProfitFactor">—</strong>
+            <div class="subtext">Gross profit ÷ gross loss</div>
+        </div>
+        <div class="research-card">
+            <small>Expectancy</small>
+            <strong id="metricExpectancy">—</strong>
+            <div class="subtext">Average result per trade</div>
+        </div>
+        <div class="research-card">
+            <small>Maximum Drawdown</small>
+            <strong id="metricDrawdown">—</strong>
+            <div class="subtext" id="metricStreak">Current streak —</div>
+        </div>
+    </section>
+
+    <section class="research-grid">
+        <div class="research-panel">
+            <div class="research-panel-header">
+                <div>
+                    <h2>Realized Equity Curve</h2>
+                    <small>Closed-trade equity in settlement order</small>
+                </div>
+                <span id="equityPointCount" class="research-badge reliable">0 points</span>
+            </div>
+            <div class="research-panel-body">
+                <canvas id="equityChart" class="research-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="research-panel">
+            <div class="research-panel-header">
+                <div>
+                    <h2>Research Snapshot</h2>
+                    <small>What the current sample is showing</small>
+                </div>
+            </div>
+            <div class="research-panel-body">
+                <div id="researchInsights" class="research-insight-list">
+                    <div class="research-loading">Analyzing stored trades…</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="research-panel" style="margin-bottom:18px;">
+        <div class="research-panel-header">
+            <div>
+                <h2>Performance Attribution</h2>
+                <small>See which signal characteristics actually produced results</small>
+            </div>
+            <div class="research-tabs">
+                <button class="research-tab active" data-group="by_decision_score">Decision Score</button>
+                <button class="research-tab" data-group="by_opportunity_tier">Tier</button>
+                <button class="research-tab" data-group="by_entry_price">Entry Price</button>
+                <button class="research-tab" data-group="by_wallet_quality">Wallet Quality</button>
+                <button class="research-tab" data-group="by_convergence">Convergence</button>
+                <button class="research-tab" data-group="by_pressure">Pressure</button>
+                <button class="research-tab" data-group="by_market_category">Market</button>
+            </div>
+        </div>
+        <div class="research-panel-body">
+            <canvas id="groupChart" class="research-chart"></canvas>
+            <div class="research-table-wrap" style="margin-top:12px;">
+                <table class="research-table">
+                    <thead>
+                        <tr>
+                            <th>Group</th>
+                            <th>Trades</th>
+                            <th>Win Rate</th>
+                            <th>Net P/L</th>
+                            <th>Expectancy</th>
+                            <th>Profit Factor</th>
+                            <th>Evidence</th>
+                        </tr>
+                    </thead>
+                    <tbody id="groupTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="research-panel">
+        <div class="research-panel-header">
+            <div>
+                <h2>Trade History & Replay</h2>
+                <small>Click any finalized trade to inspect the signal and execution record</small>
+            </div>
+
+            <div class="research-filter-row">
+                <input
+                    id="tradeSearch"
+                    class="research-input"
+                    type="search"
+                    placeholder="Search market or outcome"
+                >
+                <select id="resultFilter" class="research-select">
+                    <option value="">All Results</option>
+                    <option value="WIN">Wins</option>
+                    <option value="LOSS">Losses</option>
+                </select>
+                <select id="tierFilter" class="research-select">
+                    <option value="">All Tiers</option>
+                    <option value="ELITE">Elite</option>
+                    <option value="PRIME">Prime</option>
+                    <option value="WATCH">Watch</option>
+                    <option value="UNKNOWN">Unknown</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="research-table-wrap">
+            <table class="research-table">
+                <thead>
+                    <tr>
+                        <th>Trade</th>
+                        <th>Market</th>
+                        <th>Outcome</th>
+                        <th>Tier</th>
+                        <th>Score</th>
+                        <th>Entry</th>
+                        <th>Result</th>
+                        <th>P/L</th>
+                        <th>ROI</th>
+                        <th>Hold</th>
+                    </tr>
+                </thead>
+                <tbody id="tradeTableBody">
+                    <tr>
+                        <td colspan="10" class="research-loading">Loading trade history…</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div id="tradeModalBackdrop" class="research-modal-backdrop">
+    <div class="research-modal">
+        <div class="research-panel-header">
+            <div>
+                <h2 id="tradeModalTitle">Trade Replay</h2>
+                <small id="tradeModalSubtitle">Finalized paper trade</small>
+            </div>
+            <button id="closeTradeModal" class="research-button" type="button">✕ Close</button>
+        </div>
+        <div id="tradeModalBody" class="research-panel-body"></div>
+    </div>
+</div>
+
+<script>
+(() => {
+    const state = {
+        report: null,
+        trades: [],
+        activeGroup: "by_decision_score",
+    };
+
+    const groupLabels = {
+        by_decision_score: "decision_score_bucket",
+        by_opportunity_tier: "opportunity_tier",
+        by_entry_price: "entry_price_bucket",
+        by_wallet_quality: "wallet_quality_bucket",
+        by_convergence: "convergence_bucket",
+        by_pressure: "pressure_bucket",
+        by_market_category: "market_category",
+    };
+
+    const money = value => {
+        const number = Number(value || 0);
+        const sign = number < 0 ? "-" : "";
+        return `${sign}$${Math.abs(number).toFixed(2)}`;
+    };
+
+    const percent = value => `${Number(value || 0).toFixed(2)}%`;
+
+    const numberText = (value, digits = 2) => {
+        if (value === null || value === undefined) return "—";
+        return Number(value).toFixed(digits);
+    };
+
+    const pnlClass = value => Number(value || 0) > 0
+        ? "positive"
+        : Number(value || 0) < 0
+            ? "negative"
+            : "neutral";
+
+    async function fetchJson(url) {
+        const response = await fetch(url, { cache: "no-store" });
+        const payload = await response.json();
+
+        if (!response.ok) {
+            throw new Error(payload.detail || `Request failed: ${response.status}`);
+        }
+
+        return payload;
+    }
+
+    function setStatus(text, isError = false) {
+        const element = document.getElementById("researchStatusText");
+        element.textContent = text;
+        element.parentElement.style.color = isError ? "#ff4d6d" : "#00d084";
+    }
+
+    function showError(message) {
+        document.getElementById("researchError").innerHTML = `
+            <div class="research-error">${message}</div>
+        `;
+    }
+
+    function clearError() {
+        document.getElementById("researchError").innerHTML = "";
+    }
+
+    function renderMetrics() {
+        const account = state.report.account || {};
+        const summary = state.report.summary || {};
+        const equity = state.report.equity_curve || {};
+        const streaks = state.report.streaks || {};
+
+        const equityElement = document.getElementById("metricEquity");
+        equityElement.textContent = money(account.total_equity);
+        equityElement.className = pnlClass(
+            Number(account.total_equity || 0) - Number(account.starting_bankroll || 0)
+        );
+
+        document.getElementById("metricAccountReturn").textContent =
+            `Account return ${percent(summary.account_return_pct)}`;
+
+        const netPnl = document.getElementById("metricNetPnl");
+        netPnl.textContent = money(summary.net_pnl);
+        netPnl.className = pnlClass(summary.net_pnl);
+
+        document.getElementById("metricTotalTrades").textContent =
+            `${summary.total_trades || 0} finalized trades`;
+
+        document.getElementById("metricWinRate").textContent =
+            percent(summary.win_rate);
+
+        document.getElementById("metricRecord").textContent =
+            `${summary.wins || 0}W · ${summary.losses || 0}L`;
+
+        document.getElementById("metricProfitFactor").textContent =
+            summary.profit_factor === null
+                ? "∞"
+                : numberText(summary.profit_factor, 2);
+
+        const expectancy = document.getElementById("metricExpectancy");
+        expectancy.textContent = money(summary.expectancy_dollars);
+        expectancy.className = pnlClass(summary.expectancy_dollars);
+
+        document.getElementById("metricDrawdown").textContent =
+            percent(equity.maximum_drawdown_pct);
+
+        const streakType = streaks.current_streak_type || "NONE";
+        const streakCount = streakType === "WIN"
+            ? streaks.current_win_streak
+            : streakType === "LOSS"
+                ? streaks.current_loss_streak
+                : 0;
+
+        document.getElementById("metricStreak").textContent =
+            streakCount
+                ? `Current ${streakType.toLowerCase()} streak: ${streakCount}`
+                : "No active streak";
+    }
+
+    function sizeCanvas(canvas) {
+        const ratio = window.devicePixelRatio || 1;
+        const width = Math.max(320, canvas.clientWidth);
+        const height = Math.max(220, canvas.clientHeight);
+
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+
+        const context = canvas.getContext("2d");
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+        return { context, width, height };
+    }
+
+    function drawEmptyChart(canvas, message) {
+        const { context, width, height } = sizeCanvas(canvas);
+        context.clearRect(0, 0, width, height);
+        context.fillStyle = "#95a5bd";
+        context.font = "14px sans-serif";
+        context.textAlign = "center";
+        context.fillText(message, width / 2, height / 2);
+    }
+
+    function drawLineChart(canvas, points) {
+        if (!points.length) {
+            drawEmptyChart(canvas, "No finalized trades yet");
+            return;
+        }
+
+        const { context, width, height } = sizeCanvas(canvas);
+        const padding = { left: 56, right: 18, top: 18, bottom: 34 };
+        const chartWidth = width - padding.left - padding.right;
+        const chartHeight = height - padding.top - padding.bottom;
+        const values = points.map(point => Number(point.equity || 0));
+        let minValue = Math.min(...values);
+        let maxValue = Math.max(...values);
+
+        if (minValue === maxValue) {
+            minValue -= 1;
+            maxValue += 1;
+        }
+
+        const range = maxValue - minValue;
+        minValue -= range * 0.08;
+        maxValue += range * 0.08;
+
+        context.clearRect(0, 0, width, height);
+        context.strokeStyle = "rgba(255,255,255,0.08)";
+        context.fillStyle = "#95a5bd";
+        context.font = "11px sans-serif";
+        context.textAlign = "right";
+
+        for (let index = 0; index <= 4; index++) {
+            const y = padding.top + (chartHeight * index / 4);
+            const value = maxValue - ((maxValue - minValue) * index / 4);
+
+            context.beginPath();
+            context.moveTo(padding.left, y);
+            context.lineTo(width - padding.right, y);
+            context.stroke();
+            context.fillText(`$${value.toFixed(0)}`, padding.left - 9, y + 4);
+        }
+
+        const xFor = index => padding.left + (
+            points.length === 1
+                ? chartWidth / 2
+                : chartWidth * index / (points.length - 1)
+        );
+        const yFor = value => padding.top + (
+            (maxValue - value) / (maxValue - minValue) * chartHeight
+        );
+
+        const gradient = context.createLinearGradient(0, padding.top, 0, height - padding.bottom);
+        gradient.addColorStop(0, "rgba(0,208,132,0.28)");
+        gradient.addColorStop(1, "rgba(0,208,132,0.01)");
+
+        context.beginPath();
+        points.forEach((point, index) => {
+            const x = xFor(index);
+            const y = yFor(Number(point.equity || 0));
+            if (index === 0) context.moveTo(x, y);
+            else context.lineTo(x, y);
+        });
+        context.lineTo(xFor(points.length - 1), height - padding.bottom);
+        context.lineTo(xFor(0), height - padding.bottom);
+        context.closePath();
+        context.fillStyle = gradient;
+        context.fill();
+
+        context.beginPath();
+        points.forEach((point, index) => {
+            const x = xFor(index);
+            const y = yFor(Number(point.equity || 0));
+            if (index === 0) context.moveTo(x, y);
+            else context.lineTo(x, y);
+        });
+        context.strokeStyle = "#00d084";
+        context.lineWidth = 2.5;
+        context.stroke();
+
+        context.fillStyle = "#95a5bd";
+        context.textAlign = "center";
+        context.fillText("Trade 1", padding.left, height - 10);
+        context.fillText(
+            `Trade ${points.length}`,
+            width - padding.right,
+            height - 10
+        );
+    }
+
+    function drawBarChart(canvas, rows, labelKey) {
+        if (!rows.length) {
+            drawEmptyChart(canvas, "No grouped results yet");
+            return;
+        }
+
+        const { context, width, height } = sizeCanvas(canvas);
+        const padding = { left: 45, right: 18, top: 20, bottom: 68 };
+        const chartWidth = width - padding.left - padding.right;
+        const chartHeight = height - padding.top - padding.bottom;
+        const maxRate = 100;
+        const slotWidth = chartWidth / rows.length;
+        const barWidth = Math.max(12, Math.min(52, slotWidth * 0.62));
+
+        context.clearRect(0, 0, width, height);
+        context.strokeStyle = "rgba(255,255,255,0.08)";
+        context.fillStyle = "#95a5bd";
+        context.font = "10px sans-serif";
+        context.textAlign = "right";
+
+        for (let index = 0; index <= 4; index++) {
+            const y = padding.top + chartHeight * index / 4;
+            const value = maxRate - maxRate * index / 4;
+            context.beginPath();
+            context.moveTo(padding.left, y);
+            context.lineTo(width - padding.right, y);
+            context.stroke();
+            context.fillText(`${value}%`, padding.left - 7, y + 3);
+        }
+
+        rows.forEach((row, index) => {
+            const value = Math.max(0, Math.min(100, Number(row.win_rate || 0)));
+            const x = padding.left + slotWidth * index + (slotWidth - barWidth) / 2;
+            const barHeight = value / maxRate * chartHeight;
+            const y = padding.top + chartHeight - barHeight;
+            const pnl = Number(row.net_pnl || 0);
+
+            context.fillStyle = pnl >= 0 ? "#00d084" : "#ff4d6d";
+            context.fillRect(x, y, barWidth, barHeight);
+
+            context.fillStyle = "#dce6f4";
+            context.textAlign = "center";
+            context.font = "10px sans-serif";
+            context.fillText(`${value.toFixed(0)}%`, x + barWidth / 2, y - 5);
+
+            const label = String(row[labelKey] || "UNKNOWN");
+            const clipped = label.length > 13 ? `${label.slice(0, 12)}…` : label;
+            context.save();
+            context.translate(x + barWidth / 2, height - padding.bottom + 10);
+            context.rotate(-0.45);
+            context.textAlign = "right";
+            context.fillStyle = "#95a5bd";
+            context.fillText(clipped, 0, 0);
+            context.restore();
+        });
+    }
+
+    function renderEquity() {
+        const points = state.report.equity_curve?.points || [];
+        document.getElementById("equityPointCount").textContent =
+            `${points.length} points`;
+        drawLineChart(document.getElementById("equityChart"), points);
+    }
+
+    function groupRows() {
+        return state.report.grouped?.[state.activeGroup] || [];
+    }
+
+    function renderGroupAnalysis() {
+        const rows = groupRows();
+        const labelKey = groupLabels[state.activeGroup];
+
+        drawBarChart(
+            document.getElementById("groupChart"),
+            rows,
+            labelKey
+        );
+
+        document.getElementById("groupTableBody").innerHTML = rows.length
+            ? rows.map(row => `
+                <tr>
+                    <td><strong>${row[labelKey] ?? "UNKNOWN"}</strong></td>
+                    <td>${row.total_trades || 0}</td>
+                    <td>${percent(row.win_rate)}</td>
+                    <td class="${pnlClass(row.net_pnl)}">${money(row.net_pnl)}</td>
+                    <td class="${pnlClass(row.expectancy_dollars)}">${money(row.expectancy_dollars)}</td>
+                    <td>${row.profit_factor === null ? "∞" : numberText(row.profit_factor, 2)}</td>
+                    <td>
+                        <span class="research-badge ${row.sample_reliable ? "reliable" : "early"}">
+                            ${row.sample_reliable ? "RELIABLE" : "EARLY"}
+                        </span>
+                    </td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="7" class="research-loading">No grouped data available.</td></tr>`;
+    }
+
+    function bestReliableRow(rows) {
+        const reliable = rows.filter(row => row.sample_reliable);
+        const candidates = reliable.length ? reliable : rows;
+
+        return [...candidates].sort((a, b) =>
+            Number(b.expectancy_dollars || 0) - Number(a.expectancy_dollars || 0)
+        )[0] || null;
+    }
+
+    function renderInsights() {
+        const grouped = state.report.grouped || {};
+        const summary = state.report.summary || {};
+        const streaks = state.report.streaks || {};
+        const insights = [];
+
+        const score = bestReliableRow(grouped.by_decision_score || []);
+        const tier = bestReliableRow(grouped.by_opportunity_tier || []);
+        const entry = bestReliableRow(grouped.by_entry_price || []);
+
+        if (score) {
+            insights.push({
+                title: `Best score range: ${score.decision_score_bucket}`,
+                text: `${score.total_trades} trades produced ${percent(score.win_rate)} win rate and ${money(score.expectancy_dollars)} expectancy.`,
+            });
+        }
+
+        if (tier) {
+            insights.push({
+                title: `Best tier: ${tier.opportunity_tier}`,
+                text: `${money(tier.net_pnl)} net P/L across ${tier.total_trades} finalized trades.`,
+            });
+        }
+
+        if (entry) {
+            insights.push({
+                title: `Best entry range: ${entry.entry_price_bucket}`,
+                text: `${percent(entry.win_rate)} win rate with a ${numberText(entry.profit_factor, 2)} profit factor.`,
+            });
+        }
+
+        insights.push({
+            title: summary.sample_reliable
+                ? "Core sample is research-ready"
+                : "Core sample is still early",
+            text: summary.sample_reliable
+                ? `${summary.total_trades} finalized trades exceeds the minimum research sample of ${summary.minimum_reliable_sample_size}.`
+                : `${summary.total_trades || 0} finalized trades is below the ${summary.minimum_reliable_sample_size || 20}-trade minimum. Treat conclusions as directional.`,
+        });
+
+        insights.push({
+            title: "Streak risk",
+            text: `Longest win streak: ${streaks.longest_win_streak || 0}. Longest loss streak: ${streaks.longest_loss_streak || 0}.`,
+        });
+
+        document.getElementById("researchInsights").innerHTML =
+            insights.map(insight => `
+                <div class="research-insight">
+                    <strong>${insight.title}</strong>
+                    <p>${insight.text}</p>
+                </div>
+            `).join("");
+    }
+
+    function filteredTrades() {
+        const query = document.getElementById("tradeSearch").value.trim().toLowerCase();
+        const result = document.getElementById("resultFilter").value;
+        const tier = document.getElementById("tierFilter").value;
+
+        return state.trades.filter(trade => {
+            const searchText = [
+                trade.id,
+                trade.market_slug,
+                trade.condition_id,
+                trade.outcome,
+                trade.market_category,
+            ].join(" ").toLowerCase();
+
+            return (!query || searchText.includes(query))
+                && (!result || trade.result === result)
+                && (!tier || trade.opportunity_tier === tier);
+        });
+    }
+
+    function renderTrades() {
+        const trades = filteredTrades();
+        const body = document.getElementById("tradeTableBody");
+
+        if (!trades.length) {
+            body.innerHTML = `
+                <tr><td colspan="10" class="research-loading">No trades match the selected filters.</td></tr>
+            `;
+            return;
+        }
+
+        body.innerHTML = [...trades].reverse().map(trade => `
+            <tr data-trade-id="${trade.id}">
+                <td>#${trade.id}</td>
+                <td title="${trade.market_slug || ""}">
+                    ${(trade.market_slug || trade.condition_id || "Unknown").slice(0, 44)}
+                </td>
+                <td>${trade.outcome || "—"}</td>
+                <td>${trade.opportunity_tier || "UNKNOWN"}</td>
+                <td>${numberText(trade.decision_score, 1)}</td>
+                <td>${numberText(trade.entry_price, 3)}</td>
+                <td>
+                    <span class="research-badge ${String(trade.result).toLowerCase()}">
+                        ${trade.result || "—"}
+                    </span>
+                </td>
+                <td class="${pnlClass(trade.realized_pnl)}">${money(trade.realized_pnl)}</td>
+                <td class="${pnlClass(trade.roi_pct)}">${percent(trade.roi_pct)}</td>
+                <td>${numberText(trade.hold_minutes, 1)}m</td>
+            </tr>
+        `).join("");
+
+        body.querySelectorAll("tr[data-trade-id]").forEach(row => {
+            row.addEventListener("click", () => openTradeReplay(row.dataset.tradeId));
+        });
+    }
+
+    async function openTradeReplay(tradeId) {
+        const backdrop = document.getElementById("tradeModalBackdrop");
+        const body = document.getElementById("tradeModalBody");
+
+        backdrop.classList.add("open");
+        body.innerHTML = `<div class="research-loading">Loading trade replay…</div>`;
+
+        try {
+            const payload = await fetchJson(`/api/research/trades/${tradeId}`);
+            const trade = payload.trade || {};
+            const signal = payload.explanation?.signal || {};
+            const execution = payload.explanation?.execution || {};
+            const result = payload.explanation?.result || {};
+
+            document.getElementById("tradeModalTitle").textContent =
+                `Trade Replay #${trade.id}`;
+            document.getElementById("tradeModalSubtitle").textContent =
+                trade.market_slug || trade.condition_id || "Finalized paper trade";
+
+            body.innerHTML = `
+                <div class="research-modal-grid">
+                    ${modalCard("Result", result.result || "—", result.result === "WIN" ? "positive" : "negative")}
+                    ${modalCard("Realized P/L", money(result.realized_pnl), pnlClass(result.realized_pnl))}
+                    ${modalCard("ROI", percent(result.roi_pct), pnlClass(result.roi_pct))}
+                    ${modalCard("Decision Score", numberText(signal.decision_score, 1))}
+                    ${modalCard("Opportunity Tier", signal.opportunity_tier || "UNKNOWN")}
+                    ${modalCard("Entry Value", numberText(signal.entry_value, 1))}
+                    ${modalCard("Wallet Quality", numberText(signal.wallet_quality, 1))}
+                    ${modalCard("Convergence", numberText(signal.convergence_score, 1))}
+                    ${modalCard("Pressure", numberText(signal.pressure_score, 1))}
+                    ${modalCard("Entry Price", numberText(execution.entry_price, 4))}
+                    ${modalCard("Exit Price", numberText(execution.exit_price, 4))}
+                    ${modalCard("Position Size", money(execution.position_size))}
+                    ${modalCard("Shares", numberText(execution.shares, 4))}
+                    ${modalCard("Hold Time", `${numberText(execution.hold_minutes, 1)} minutes`)}
+                    ${modalCard("Predicted Outcome", execution.outcome || "—")}
+                    ${modalCard("Winning Outcome", result.winning_outcome || "—")}
+                </div>
+
+                <div class="research-insight" style="margin-top:14px;">
+                    <strong>Settlement</strong>
+                    <p>
+                        Closed by ${result.close_reason || "UNKNOWN"}.
+                        Entry ${numberText(execution.entry_price, 4)} →
+                        exit ${numberText(execution.exit_price, 4)}.
+                    </p>
+                </div>
+            `;
+        } catch (error) {
+            body.innerHTML = `<div class="research-error">${error.message}</div>`;
+        }
+    }
+
+    function modalCard(label, value, className = "") {
+        return `
+            <div class="research-card">
+                <small>${label}</small>
+                <strong class="${className}">${value}</strong>
+            </div>
+        `;
+    }
+
+    async function loadResearch() {
+        clearError();
+        setStatus("Refreshing");
+
+        try {
+            const [report, tradePayload] = await Promise.all([
+                fetchJson("/api/research/report?include_trades=false&include_thresholds=true"),
+                fetchJson("/api/research/trades?limit=5000"),
+            ]);
+
+            state.report = report;
+            state.trades = tradePayload.trades || [];
+
+            renderMetrics();
+            renderEquity();
+            renderInsights();
+            renderGroupAnalysis();
+            renderTrades();
+
+            setStatus("Research Online");
+        } catch (error) {
+            setStatus("Research Error", true);
+            showError(error.message);
+        }
+    }
+
+    document.querySelectorAll(".research-tab").forEach(button => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll(".research-tab").forEach(tab =>
+                tab.classList.remove("active")
+            );
+            button.classList.add("active");
+            state.activeGroup = button.dataset.group;
+            renderGroupAnalysis();
+        });
+    });
+
+    ["tradeSearch", "resultFilter", "tierFilter"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderTrades);
+        document.getElementById(id).addEventListener("change", renderTrades);
+    });
+
+    document.getElementById("refreshResearch").addEventListener("click", loadResearch);
+    document.getElementById("closeTradeModal").addEventListener("click", () => {
+        document.getElementById("tradeModalBackdrop").classList.remove("open");
+    });
+    document.getElementById("tradeModalBackdrop").addEventListener("click", event => {
+        if (event.target.id === "tradeModalBackdrop") {
+            event.currentTarget.classList.remove("open");
+        }
+    });
+
+    window.addEventListener("resize", () => {
+        if (!state.report) return;
+        renderEquity();
+        renderGroupAnalysis();
+    });
+
+    loadResearch();
+})();
+</script>
+{% endblock %}

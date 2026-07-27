@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+{% set s = analytics.summary|default({}) %}
+<header class="topbar">
+  <div>
+    <h1>PAPER TRADING ANALYTICS</h1>
+    <p>Performance diagnostics across the latest {{ analytics.sample.analyzed|default(0) }} closed trades</p>
+  </div>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+    <a href="/" class="view-link">← Dashboard</a>
+    <a href="/paper-portfolio" class="view-link">Paper Fund</a>
+    <a href="/research-lab" class="view-link">Research Lab</a>
+    <a href="/strategy-optimizer" class="view-link">Optimizer</a>
+  </div>
+</header>
+
+<div class="panel" style="margin-bottom:18px;">
+  <form method="get" action="/paper-analytics" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;">
+    <label style="display:grid;gap:6px;color:#95a5bd;font-size:12px;">Trade sample
+      <select name="limit" style="padding:10px 12px;border-radius:8px;background:#121a26;color:#fff;border:1px solid #263244;">
+        {% for option in [100,250,500,1000,2500,5000] %}
+        <option value="{{ option }}" {% if limit == option %}selected{% endif %}>Last {{ option }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" style="padding:11px 18px;border:0;border-radius:8px;font-weight:700;cursor:pointer;">Analyze</button>
+    <small style="color:#95a5bd;">Generated in {{ analytics.duration_ms|default(0) }} ms · Today uses UTC</small>
+  </form>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px;">
+{% for label, value, kind in [
+('Net P/L', s.net_pnl, 'money'), ('Today P/L', s.today_pnl, 'money'), ('Trades', s.trades, 'count'),
+('Win Rate', s.win_rate, 'pct'), ('Profit Factor', s.profit_factor, 'plain'), ('Avg Trade', s.avg_pnl, 'money'),
+('Avg Winner', s.avg_winner, 'money'), ('Avg Loser', s.avg_loser, 'money'), ('Max Drawdown', s.max_drawdown, 'money'),
+('Avg Hold', s.avg_hold_minutes, 'minutes'), ('Best Streak', s.max_win_streak, 'count'), ('Worst Streak', s.max_loss_streak, 'count') ] %}
+  <div class="panel" style="margin:0;">
+    <small style="color:#95a5bd;">{{ label }}</small>
+    <h2 style="margin:8px 0 0;{% if kind == 'money' %}color:{% if value|default(0) >= 0 %}#00d084{% else %}#ff4d6d{% endif %};{% endif %}">
+      {% if kind == 'money' %}${{ "%.2f"|format(value|default(0)) }}
+      {% elif kind == 'pct' %}{{ "%.2f"|format(value|default(0)) }}%
+      {% elif kind == 'minutes' %}{{ "%.1f"|format(value|default(0)) }}m
+      {% elif value is none %}—
+      {% else %}{{ value }}{% endif %}
+    </h2>
+  </div>
+{% endfor %}
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;">
+  <div class="panel"><div class="panel-header"><div><h2>Daily P/L</h2><small>Net result by UTC close date</small></div></div><div style="height:310px;"><canvas id="dailyChart"></canvas></div></div>
+  <div class="panel"><div class="panel-header"><div><h2>Performance by Hour</h2><small>Net result by UTC close hour</small></div></div><div style="height:310px;"><canvas id="hourlyChart"></canvas></div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><div><h2>Exit Reason Performance</h2><small>Shows which closing mechanisms create or destroy value</small></div></div>
+  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:760px;">
+    <thead><tr style="color:#95a5bd;text-align:left;border-bottom:1px solid #263244;"><th style="padding:12px;">Reason</th><th>Trades</th><th>Win Rate</th><th>Net P/L</th><th>Avg P/L</th><th>Profit Factor</th></tr></thead>
+    <tbody>{% for row in analytics.exit_reasons %}<tr style="border-bottom:1px solid #1f2a39;"><td style="padding:12px;font-weight:700;">{{ row.label }}</td><td>{{ row.trades }}</td><td>{{ row.win_rate }}%</td><td style="color:{% if row.net_pnl >= 0 %}#00d084{% else %}#ff4d6d{% endif %};font-weight:700;">${{ "%.2f"|format(row.net_pnl) }}</td><td>${{ "%.2f"|format(row.avg_pnl) }}</td><td>{{ row.profit_factor if row.profit_factor is not none else '—' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+
+{% for key, title in [('opportunity_tier','Opportunity Tier'),('decision_score','Decision Score'),('convergence','Convergence'),('pressure','Pressure'),('wallet_quality','Wallet Quality'),('entry_price','Entry Price')] %}
+<div class="panel">
+  <div class="panel-header"><div><h2>{{ title }} Breakdown</h2><small>Ranked by net P/L within the selected sample</small></div></div>
+  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:760px;">
+    <thead><tr style="color:#95a5bd;text-align:left;border-bottom:1px solid #263244;"><th style="padding:12px;">Band</th><th>Trades</th><th>Win Rate</th><th>Net P/L</th><th>Avg ROI</th><th>Profit Factor</th></tr></thead>
+    <tbody>{% for row in analytics.segments[key] %}<tr style="border-bottom:1px solid #1f2a39;"><td style="padding:12px;font-weight:700;">{{ row.label }}</td><td>{{ row.trades }}</td><td>{{ row.win_rate }}%</td><td style="color:{% if row.net_pnl >= 0 %}#00d084{% else %}#ff4d6d{% endif %};font-weight:700;">${{ "%.2f"|format(row.net_pnl) }}</td><td>{{ row.avg_roi_pct }}%</td><td>{{ row.profit_factor if row.profit_factor is not none else '—' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endfor %}
+
+<div class="panel">
+  <div class="panel-header"><div><h2>Recent Closed Trades</h2><small>Newest 50 from the selected sample</small></div></div>
+  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:1100px;">
+    <thead><tr style="color:#95a5bd;text-align:left;border-bottom:1px solid #263244;"><th style="padding:12px;">Market</th><th>Outcome</th><th>Tier</th><th>Score</th><th>Entry</th><th>Exit</th><th>Size</th><th>P/L</th><th>ROI</th><th>Hold</th><th>Reason</th></tr></thead>
+    <tbody>{% for t in analytics.recent_trades %}<tr style="border-bottom:1px solid #1f2a39;font-size:13px;"><td style="padding:12px;max-width:320px;overflow-wrap:anywhere;">{{ t.market_slug }}</td><td>{{ t.outcome }}</td><td>{{ t.opportunity_tier or '—' }}</td><td>{{ t.decision_score or 0 }}</td><td>{{ "%.4f"|format(t.entry_price or 0) }}</td><td>{{ "%.4f"|format(t.exit_price or 0) }}</td><td>${{ "%.2f"|format(t.position_size or 0) }}</td><td style="color:{% if t.realized_pnl|default(0) >= 0 %}#00d084{% else %}#ff4d6d{% endif %};font-weight:700;">${{ "%.2f"|format(t.realized_pnl or 0) }}</td><td>{{ "%.2f"|format(t.roi_pct or 0) }}%</td><td>{{ "%.1f"|format(t.hold_minutes or 0) }}m</td><td>{{ t.close_reason }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+
+<script>
+const daily = {{ analytics.daily|tojson }};
+const hourly = {{ analytics.hourly|tojson }};
+function chart(id, rows, label) {
+  const el = document.getElementById(id); if (!el) return;
+  new Chart(el, {type:'bar', data:{labels:rows.map(r=>r.label),datasets:[{label:label,data:rows.map(r=>r.net_pnl)}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#cbd5e1'}}},scales:{x:{ticks:{color:'#95a5bd'},grid:{color:'rgba(149,165,189,.08)'}},y:{ticks:{color:'#95a5bd',callback:v=>'$'+v},grid:{color:'rgba(149,165,189,.08)'}}}}});
+}
+chart('dailyChart', daily, 'Daily P/L'); chart('hourlyChart', hourly, 'Hourly P/L');
+</script>
+{% endblock %}

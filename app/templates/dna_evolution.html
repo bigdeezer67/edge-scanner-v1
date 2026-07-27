@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+{% set e=evolution %}
+<style>
+.evo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.evo-card{padding:16px;border:1px solid #263244;border-radius:12px;background:#111923}.pass{color:#00d084}.fail{color:#ff5577}.info{color:#63b3ff}.muted{color:#95a5bd}.dna{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:13px}.dna div{padding:8px;border:1px solid #263244;border-radius:8px}.profile-card{border-top:3px solid #1f8fff}.metric{font-size:27px;font-weight:800;margin:5px 0}.badge{display:inline-block;padding:5px 9px;border-radius:999px;background:#182434;font-weight:800;font-size:12px}
+</style>
+<div class="panel">
+  <div class="panel-header"><div><h1>DNA EVOLUTION ENGINE</h1><p>Multi-generation Strategy DNA research with walk-forward validation</p></div><div><a href="/">← Dashboard</a> · <a href="/portfolio-optimizer">Portfolio Optimizer</a> · <a href="/research-lab">Research Lab</a></div></div>
+  <form method="get" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+    {% for label,name,options,current in [
+      ('Trade sample','limit',[500,750,1000],limit),
+      ('Training split','train_pct',[60,65,70,75,80],train_pct),
+      ('Generations','generations',[3,4,6,8,10],generations),
+      ('Population','population',[60,90,120,180,240],population)
+    ] %}
+    <label style="display:grid;gap:6px">{{label}}<select name="{{name}}" style="padding:10px;background:#121a26;color:#fff;border:1px solid #263244;border-radius:8px">{% for n in options %}<option value="{{n}}" {% if current==n %}selected{% endif %}>{{n}}</option>{% endfor %}</select></label>
+    {% endfor %}
+    <button type="submit" style="padding:11px 18px;font-weight:800;border-radius:8px">Evolve Strategy DNA</button>
+  </form>
+</div>
+
+{% if e.status != 'ok' %}<div class="panel"><h2>{{e.message}}</h2></div>{% else %}
+<div class="evo-grid" style="margin:18px 0">
+  {% for label,value in [('Run',e.run_id),('Trades analyzed',e.sample.analyzed),('Unique candidates',e.search.unique_candidates),('Validated candidates',e.search.validated_candidates),('Generations',e.search.generations),('Runtime',e.duration_ms|string + ' ms')] %}<div class="evo-card"><small>{{label}}</small><div class="metric">{{value}}</div></div>{% endfor %}
+</div>
+
+<div class="panel"><div class="panel-header"><div><h2>EVOLVED STRATEGY PROFILES</h2><small>Research-only challengers. Nothing is applied automatically.</small></div><strong style="color:#ffcc66">LIVE TRADING: DISABLED</strong></div>
+<div class="evo-grid">
+{% for p in e.profiles %}
+<div class="evo-card profile-card">
+  <div style="display:flex;justify-content:space-between;gap:10px"><h2 style="margin:0">{{p.label}}</h2><span class="badge {% if p.validation.passed %}pass{% else %}fail{% endif %}">{{p.validation.label}}</span></div>
+  <p><small>Validation score</small><br><b>{{p.validation.validation_score}}/100</b> · {{p.validation.generalization_score}}% generalization</p>
+  <div class="dna">
+    <div><small>Score</small><br><b>{{p.settings.minimum_decision_score}}+</b></div><div><small>Wallet</small><br><b>{{p.settings.minimum_wallet_quality}}+</b></div><div><small>Conv.</small><br><b>{{p.settings.minimum_convergence}}+</b></div>
+    <div><small>Pressure</small><br><b>{{p.settings.minimum_pressure}}+</b></div><div><small>Entry</small><br><b>≤ {{p.settings.maximum_entry_price}}</b></div><div><small>Tier</small><br><b>{{p.settings.minimum_opportunity_tier}}+</b></div>
+  </div>
+  <hr style="border-color:#263244"><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"><div><small>Validation PF</small><div class="metric">{{p.validation_metrics.profit_factor}}</div></div><div><small>Validation P/L</small><div class="metric">${{p.validation_metrics.net_pnl}}</div></div><div><small>Validation trades</small><b>{{p.validation_metrics.trades}}</b></div><div><small>Validation DD</small><b>${{p.validation_metrics.max_drawdown}}</b></div><div><small>Full PF</small><b>{{p.full_metrics.profit_factor}}</b></div><div><small>Full P/L</small><b>${{p.full_metrics.net_pnl}}</b></div></div>
+</div>
+{% endfor %}
+</div></div>
+
+<div class="panel"><h2>Generation Progress</h2><div style="overflow:auto"><table style="width:100%;min-width:760px;border-collapse:collapse;text-align:center"><thead><tr><th>Generation</th><th>Candidates</th><th>Total Unique</th><th>Validated</th><th>Best Score</th><th>Best PF</th><th>Best P/L</th><th>Generalization</th></tr></thead><tbody>{% for g in e.generations %}<tr style="border-top:1px solid #263244"><td style="padding:10px">{{g.generation}}</td><td>{{g.candidates_tested}}</td><td>{{g.unique_total}}</td><td>{{g.validated}}</td><td>{{g.best_validation_score}}</td><td>{{g.best_validation_pf}}</td><td>${{g.best_validation_pnl}}</td><td>{{g.best_generalization}}%</td></tr>{% endfor %}</tbody></table></div></div>
+
+<div class="panel"><h2>Active DNA vs Top Challenger</h2>{% set top=e.profiles[0] %}<div class="evo-grid"><div class="evo-card"><h3>Active Paper DNA</h3><div class="dna">{% for label,key in [('Score','minimum_decision_score'),('Wallet','minimum_wallet_quality'),('Conv.','minimum_convergence'),('Pressure','minimum_pressure'),('Entry','maximum_entry_price'),('Tier','minimum_opportunity_tier')] %}<div><small>{{label}}</small><br><b>{{e.active_settings[key]}}</b></div>{% endfor %}</div><p>Full PF <b>{{e.active_full_metrics.profit_factor}}</b> · P/L <b>${{e.active_full_metrics.net_pnl}}</b> · DD <b>${{e.active_full_metrics.max_drawdown}}</b></p></div><div class="evo-card"><h3>{{top.label}} Challenger</h3><div class="dna">{% for label,key in [('Score','minimum_decision_score'),('Wallet','minimum_wallet_quality'),('Conv.','minimum_convergence'),('Pressure','minimum_pressure'),('Entry','maximum_entry_price'),('Tier','minimum_opportunity_tier')] %}<div><small>{{label}}</small><br><b>{{top.settings[key]}}</b></div>{% endfor %}</div><p>Full PF <b>{{top.full_metrics.profit_factor}}</b> · P/L <b>${{top.full_metrics.net_pnl}}</b> · DD <b>${{top.full_metrics.max_drawdown}}</b></p></div></div></div>
+
+<div class="panel"><h2>Top 20 Evolution Leaderboard</h2><div style="overflow:auto"><table style="width:100%;min-width:1150px;border-collapse:collapse;text-align:center"><thead><tr><th>#</th><th>Status</th><th>Score</th><th>Wallet</th><th>Conv.</th><th>Pressure</th><th>Entry</th><th>Tier</th><th>Val Trades</th><th>Val PF</th><th>Val P/L</th><th>Val DD</th><th>Gate Score</th></tr></thead><tbody>{% for x in e.leaderboard %}<tr style="border-top:1px solid #263244"><td style="padding:9px">{{x.rank}}</td><td class="{% if x.validation.passed %}pass{% else %}fail{% endif %}">{{x.validation.label}}</td><td>{{x.settings.minimum_decision_score}}</td><td>{{x.settings.minimum_wallet_quality}}</td><td>{{x.settings.minimum_convergence}}</td><td>{{x.settings.minimum_pressure}}</td><td>{{x.settings.maximum_entry_price}}</td><td>{{x.settings.minimum_opportunity_tier}}</td><td>{{x.validation_metrics.trades}}</td><td>{{x.validation_metrics.profit_factor}}</td><td>${{x.validation_metrics.net_pnl}}</td><td>${{x.validation_metrics.max_drawdown}}</td><td>{{x.validation.validation_score}}</td></tr>{% endfor %}</tbody></table></div></div>
+
+{% if history %}<div class="panel"><h2>Recent Evolution Runs</h2>{% for h in history %}<p><b>{{h.run_id}}</b> · {{h.search.unique_candidates}} candidates · {{h.search.validated_candidates}} validated · {{h.duration_ms}} ms</p>{% endfor %}</div>{% endif %}
+{% for note in e.notes %}<p class="muted" style="font-size:12px">• {{note}}</p>{% endfor %}
+{% endif %}
+{% endblock %}

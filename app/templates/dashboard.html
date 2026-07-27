@@ -2,18 +2,372 @@
 
 {% block content %}
 
+
+<style>
+    .risk-command-center {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .risk-command-center::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(
+                circle at top right,
+                rgba(77, 163, 255, 0.12),
+                transparent 34%
+            );
+    }
+
+    .risk-command-center > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .risk-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        border: 1px solid rgba(0, 208, 132, 0.45);
+        border-radius: 999px;
+        background: rgba(0, 208, 132, 0.12);
+        color: #00d084;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+    }
+
+    .risk-status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 12px currentColor;
+    }
+
+    .risk-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .risk-card {
+        min-width: 0;
+        padding: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.035);
+    }
+
+    .risk-card-label {
+        color: #95a5bd;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .risk-card-value {
+        margin-top: 7px;
+        color: #ffffff;
+        font-size: 22px;
+        font-weight: 850;
+        line-height: 1.15;
+    }
+
+    .risk-card-detail {
+        margin-top: 5px;
+        color: #7889a2;
+        font-size: 12px;
+    }
+
+    .risk-progress-shell {
+        height: 9px;
+        margin-top: 11px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #1b2331;
+    }
+
+    .risk-progress-bar {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #00d084, #4da3ff);
+        transition: width 0.35s ease;
+    }
+
+    .risk-progress-bar.warning {
+        background: linear-gradient(90deg, #ffd166, #ff9f43);
+    }
+
+    .risk-progress-bar.danger {
+        background: linear-gradient(90deg, #ff9f43, #ff4d6d);
+    }
+
+    .risk-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 15px;
+        color: #7889a2;
+        font-size: 12px;
+    }
+
+    .risk-level {
+        font-weight: 800;
+    }
+
+    @media (max-width: 700px) {
+        .risk-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .risk-card-value {
+            font-size: 19px;
+        }
+    }
+
+    @media (max-width: 430px) {
+        .risk-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .adaptive-panel {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(77, 163, 255, 0.22);
+        background:
+            radial-gradient(
+                circle at top left,
+                rgba(77, 163, 255, 0.12),
+                transparent 34%
+            ),
+            radial-gradient(
+                circle at bottom right,
+                rgba(0, 208, 132, 0.10),
+                transparent 38%
+            );
+    }
+
+    .adaptive-panel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            linear-gradient(
+                135deg,
+                rgba(255,255,255,0.025),
+                transparent 45%
+            );
+    }
+
+    .adaptive-panel > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .adaptive-header-copy {
+        max-width: 720px;
+    }
+
+    .adaptive-mode-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(77, 163, 255, 0.45);
+        background: rgba(77, 163, 255, 0.12);
+        color: #7db8ff;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .adaptive-mode-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 12px currentColor;
+    }
+
+    .adaptive-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .adaptive-summary-card {
+        padding: 15px;
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 12px;
+        background: rgba(255,255,255,0.035);
+    }
+
+    .adaptive-summary-label {
+        color: #95a5bd;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .adaptive-summary-value {
+        margin-top: 7px;
+        color: #ffffff;
+        font-size: 22px;
+        font-weight: 850;
+        line-height: 1.15;
+    }
+
+    .adaptive-summary-detail {
+        margin-top: 5px;
+        color: #7889a2;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .dual-score-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .dual-score-card {
+        padding: 13px;
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 12px;
+        background: rgba(255,255,255,0.035);
+        text-align: center;
+    }
+
+    .dual-score-label {
+        color: #95a5bd;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .dual-score-value {
+        margin-top: 6px;
+        font-size: 27px;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .adaptive-delta {
+        margin-top: 7px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .adaptive-metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .adaptive-metric {
+        padding: 12px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.032);
+        border: 1px solid rgba(255,255,255,0.055);
+    }
+
+    .adaptive-metric small {
+        display: block;
+        color: #95a5bd;
+        margin-bottom: 6px;
+    }
+
+    .adaptive-metric strong {
+        font-size: 17px;
+    }
+
+    .adaptive-explainer {
+        margin-top: 16px;
+        border: 1px solid rgba(77, 163, 255, 0.18);
+        border-radius: 11px;
+        background: rgba(77, 163, 255, 0.055);
+        overflow: hidden;
+    }
+
+    .adaptive-explainer summary {
+        cursor: pointer;
+        padding: 13px 14px;
+        color: #9fcaff;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        user-select: none;
+    }
+
+    .adaptive-explainer-body {
+        padding: 0 14px 14px;
+    }
+
+    .adaptive-explanation-line {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 8px;
+        color: #c7d0df;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .adaptive-explanation-line span:first-child {
+        color: #4da3ff;
+        font-weight: 900;
+    }
+
+    .adaptive-observation-note {
+        margin-top: 14px;
+        padding: 11px 13px;
+        border-radius: 10px;
+        background: rgba(255, 209, 102, 0.08);
+        border: 1px solid rgba(255, 209, 102, 0.20);
+        color: #d7c582;
+        font-size: 12px;
+        line-height: 1.45;
+    }
+
+    @media (max-width: 600px) {
+        .dual-score-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .adaptive-summary-value {
+            font-size: 19px;
+        }
+    }
+
+</style>
+
+
 <header class="topbar">
-
-    <div>
-        <header class="topbar">
-
     <div>
         <h1>NEXORA</h1>
         <p>Prediction Market Intelligence Platform</p>
     </div>
 
-    <div style="display:flex;align-items:center;gap:20px;">
-
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
         <a
             class="view-link"
             href="/wallet-rankings"
@@ -22,372 +376,2182 @@
             🏆 Wallet Rankings
         </a>
 
-        <div class="status">
+        <a
+            class="view-link"
+            href="/decision-history"
+            style="font-weight:600;"
+        >
+            📈 Decision History
+        </a>
 
+        <a
+            class="view-link"
+            href="/paper-portfolio"
+            style="font-weight:600;"
+        >
+            💼 Paper Portfolio
+        </a>
+
+        <a
+            class="view-link"
+            href="/performance-lab"
+            style="font-weight:600;"
+        >
+            🧪 Performance Lab
+        </a>
+
+        <a
+            class="view-link"
+            href="/research-scientist"
+            style="font-weight:600;"
+        >
+            🧠 Research Scientist
+        </a>
+
+        <a
+            class="view-link"
+            href="/strategy-replay"
+            style="font-weight:600;"
+        >
+            ⏯ Strategy Replay
+        </a>
+
+        <div class="status">
             <div class="status-dot"></div>
 
             <div>
-
                 <strong>LIVE</strong><br>
-
-                <small>Scheduler Running</small>
-
+                <small id="systemStatusText">Connecting...</small>
             </div>
-
         </div>
 
+        <button
+            id="testNotification"
+            type="button"
+            style="
+                background:#00d084;
+                color:white;
+                border:none;
+                padding:8px 16px;
+                border-radius:8px;
+                cursor:pointer;
+                font-weight:600;
+            "
+        >
+            Test Alert
+        </button>
     </div>
-
 </header>
 
 
 {% include "components/metric_cards.html" %}
 
 
+<div class="panel command-center" id="commandCenter">
+    <div class="panel-header">
+        <h2>🧠 Nexora Command Center</h2>
+
+        <span class="status-pill" id="commandCenterBias">
+            {{ command_center.market_bias }}
+        </span>
+    </div>
+
+    <h3 id="commandCenterHeadline">
+        {{ command_center.headline }}
+    </h3>
+
+    <div id="commandCenterSummary">
+        {% for item in command_center.summary %}
+        <div class="wallet-row">
+            <div>{{ item }}</div>
+        </div>
+        {% else %}
+        <div class="wallet-row">
+            <div>No command-center summary is currently available.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+
+{% set adaptive_signal_count = signals|length %}
+{% set adaptive_positive_count = namespace(value=0) %}
+{% set adaptive_negative_count = namespace(value=0) %}
+{% set adaptive_adjustment_total = namespace(value=0.0) %}
+{% set adaptive_reliability_total = namespace(value=0.0) %}
+
+{% for adaptive_signal in signals %}
+    {% set adaptive_decision = adaptive_signal.decision|default({}) %}
+    {% set adaptive_payload = adaptive_decision.adaptive|default({}) %}
+    {% set adaptive_delta_value = adaptive_decision.adaptive_adjustment|default(0) %}
+    {% set adaptive_reliability_value = adaptive_payload.reliability_multiplier|default(0) %}
+
+    {% set adaptive_adjustment_total.value =
+        adaptive_adjustment_total.value + adaptive_delta_value %}
+
+    {% set adaptive_reliability_total.value =
+        adaptive_reliability_total.value + adaptive_reliability_value %}
+
+    {% if adaptive_delta_value > 0 %}
+        {% set adaptive_positive_count.value =
+            adaptive_positive_count.value + 1 %}
+    {% elif adaptive_delta_value < 0 %}
+        {% set adaptive_negative_count.value =
+            adaptive_negative_count.value + 1 %}
+    {% endif %}
+{% endfor %}
+
+{% if adaptive_signal_count > 0 %}
+    {% set average_adaptive_adjustment =
+        adaptive_adjustment_total.value / adaptive_signal_count %}
+    {% set average_adaptive_reliability =
+        adaptive_reliability_total.value / adaptive_signal_count %}
+{% else %}
+    {% set average_adaptive_adjustment = 0 %}
+    {% set average_adaptive_reliability = 0 %}
+{% endif %}
+
+<div class="panel adaptive-panel" id="adaptiveIntelligencePanel">
+    <div class="panel-header">
+        <div class="adaptive-header-copy">
+            <h2>🧬 Adaptive Intelligence Layer</h2>
+            <small>
+                Historical performance and pattern evidence layered over
+                Nexora's deterministic Decision Engine
+            </small>
+        </div>
+
+        <span class="adaptive-mode-badge">
+            <span class="adaptive-mode-dot"></span>
+            Observation Only
+        </span>
+    </div>
+
+    <div class="adaptive-summary-grid">
+        <div class="adaptive-summary-card">
+            <div class="adaptive-summary-label">Signals Analyzed</div>
+            <div class="adaptive-summary-value">
+                {{ adaptive_signal_count }}
+            </div>
+            <div class="adaptive-summary-detail">
+                Live ranked signals with adaptive context
+            </div>
+        </div>
+
+        <div class="adaptive-summary-card">
+            <div class="adaptive-summary-label">Average Adjustment</div>
+            <div
+                class="adaptive-summary-value"
+                style="
+                    color:
+                    {% if average_adaptive_adjustment > 0 %}
+                        #00d084
+                    {% elif average_adaptive_adjustment < 0 %}
+                        #ff4d6d
+                    {% else %}
+                        #ffffff
+                    {% endif %};
+                "
+            >
+                {% if average_adaptive_adjustment > 0 %}+{% endif %}
+                {{ "%.2f"|format(average_adaptive_adjustment) }}
+            </div>
+            <div class="adaptive-summary-detail">
+                Reliability-weighted score movement
+            </div>
+        </div>
+
+        <div class="adaptive-summary-card">
+            <div class="adaptive-summary-label">Average Reliability</div>
+            <div class="adaptive-summary-value">
+                {{ "%.0f"|format(average_adaptive_reliability * 100) }}%
+            </div>
+            <div class="adaptive-summary-detail">
+                Confidence applied to adaptive evidence
+            </div>
+        </div>
+
+        <div class="adaptive-summary-card">
+            <div class="adaptive-summary-label">Positive Signals</div>
+            <div class="adaptive-summary-value" style="color:#00d084;">
+                {{ adaptive_positive_count.value }}
+            </div>
+            <div class="adaptive-summary-detail">
+                Adaptive layer strengthened the score
+            </div>
+        </div>
+
+        <div class="adaptive-summary-card">
+            <div class="adaptive-summary-label">Caution Signals</div>
+            <div class="adaptive-summary-value" style="color:#ff9f43;">
+                {{ adaptive_negative_count.value }}
+            </div>
+            <div class="adaptive-summary-detail">
+                History or patterns reduced conviction
+            </div>
+        </div>
+    </div>
+
+    <div class="adaptive-observation-note">
+        The adaptive layer does not alter BUY, WAIT, or AVOID actions in
+        Phase 4.2. Paper Trading and Risk controls continue to use the
+        deterministic Decision Engine while Nexora measures adaptive
+        performance in parallel.
+    </div>
+</div>
+
+
+{% set risk_portfolio = risk_dashboard.portfolio|default({}) %}
+{% set risk_limits = risk_dashboard.limits|default({}) %}
+{% set trading_status = risk_portfolio.trading_status|default("UNKNOWN") %}
+{% set risk_open_positions = risk_portfolio.open_positions|default(0) %}
+{% set max_open_positions = risk_limits.max_open_positions|default(0) %}
+{% set exposure_pct = risk_portfolio.total_exposure_pct|default(0) %}
+{% set exposure_limit_pct = risk_limits.max_total_exposure_pct|default(0) %}
+{% set daily_realized_pnl = risk_portfolio.daily_realized_pnl|default(0) %}
+{% set daily_loss_limit = risk_limits.max_daily_realized_loss|default(0) %}
+
+<div class="panel risk-command-center" id="riskCommandCenter">
+    <div class="panel-header">
+        <div>
+            <h2>🛡️ Nexora Risk Command Center</h2>
+            <small>Live portfolio protection and exposure controls</small>
+        </div>
+
+        <span
+            class="risk-status-badge"
+            id="riskTradingStatus"
+        >
+            <span class="risk-status-dot"></span>
+            <span id="riskTradingStatusText">
+                {{ trading_status|replace("_", " ") }}
+            </span>
+        </span>
+    </div>
+
+    <div class="risk-grid">
+        <div class="risk-card">
+            <div class="risk-card-label">Open Positions</div>
+
+            <div class="risk-card-value">
+                <span id="riskOpenPositions">
+                    {{ risk_open_positions }}
+                </span>
+                /
+                <span id="riskMaxOpenPositions">
+                    {{ max_open_positions }}
+                </span>
+            </div>
+
+            <div class="risk-progress-shell">
+                <div
+                    class="risk-progress-bar"
+                    id="riskPositionsBar"
+                    style="
+                        width:
+                        {% if max_open_positions > 0 %}
+                            {{ [((risk_open_positions / max_open_positions) * 100), 100]|min }}%
+                        {% else %}
+                            0%
+                        {% endif %};
+                    "
+                ></div>
+            </div>
+        </div>
+
+        <div class="risk-card">
+            <div class="risk-card-label">Portfolio Exposure</div>
+
+            <div class="risk-card-value">
+                <span id="riskExposurePct">
+                    {{ "%.1f"|format(exposure_pct * 100) }}
+                </span>%
+            </div>
+
+            <div class="risk-card-detail">
+                Limit:
+                <span id="riskExposureLimitPct">
+                    {{ "%.1f"|format(exposure_limit_pct * 100) }}
+                </span>%
+            </div>
+
+            <div class="risk-progress-shell">
+                <div
+                    class="risk-progress-bar"
+                    id="riskExposureBar"
+                    style="
+                        width:
+                        {% if exposure_limit_pct > 0 %}
+                            {{ [((exposure_pct / exposure_limit_pct) * 100), 100]|min }}%
+                        {% else %}
+                            0%
+                        {% endif %};
+                    "
+                ></div>
+            </div>
+        </div>
+
+        <div class="risk-card">
+            <div class="risk-card-label">Committed Capital</div>
+
+            <div class="risk-card-value">
+                $<span id="riskCommittedCapital">
+                    {{ "%.2f"|format(risk_portfolio.committed_capital|default(0)) }}
+                </span>
+            </div>
+
+            <div class="risk-card-detail">
+                Cash:
+                $<span id="riskCashBalance">
+                    {{ "%.2f"|format(risk_portfolio.cash_balance|default(0)) }}
+                </span>
+            </div>
+        </div>
+
+        <div class="risk-card">
+            <div class="risk-card-label">Daily Realized P/L</div>
+
+            <div
+                class="risk-card-value"
+                id="riskDailyPnl"
+                style="
+                    color:
+                    {% if daily_realized_pnl >= 0 %}
+                        #00d084
+                    {% else %}
+                        #ff4d6d
+                    {% endif %};
+                "
+            >
+                {% if daily_realized_pnl >= 0 %}+{% endif %}
+                ${{ "%.2f"|format(daily_realized_pnl) }}
+            </div>
+
+            <div class="risk-card-detail">
+                Loss lock:
+                -$<span id="riskDailyLossLimit">
+                    {{ "%.2f"|format(daily_loss_limit) }}
+                </span>
+            </div>
+
+            <div class="risk-progress-shell">
+                <div
+                    class="risk-progress-bar"
+                    id="riskDailyLossBar"
+                    style="
+                        width:
+                        {% if daily_loss_limit > 0 and daily_realized_pnl < 0 %}
+                            {{ [(((-daily_realized_pnl) / daily_loss_limit) * 100), 100]|min }}%
+                        {% else %}
+                            0%
+                        {% endif %};
+                    "
+                ></div>
+            </div>
+        </div>
+
+        <div class="risk-card">
+            <div class="risk-card-label">Total Equity</div>
+
+            <div class="risk-card-value">
+                $<span id="riskTotalEquity">
+                    {{ "%.2f"|format(risk_portfolio.total_equity|default(0)) }}
+                </span>
+            </div>
+
+            <div class="risk-card-detail">
+                Reserved:
+                $<span id="riskReservedBalance">
+                    {{ "%.2f"|format(risk_portfolio.reserved_balance|default(0)) }}
+                </span>
+            </div>
+        </div>
+
+        <div class="risk-card">
+            <div class="risk-card-label">Risk Level</div>
+
+            <div
+                class="risk-card-value risk-level"
+                id="riskLevel"
+            >
+                CALCULATING
+            </div>
+
+            <div class="risk-card-detail" id="riskLevelDetail">
+                Evaluating current exposure
+            </div>
+        </div>
+    </div>
+
+    <div class="risk-footer">
+        <span>
+            Maximum market exposure:
+            <strong id="riskMarketExposureLimit">
+                {{ "%.1f"|format(
+                    risk_limits.max_market_exposure_pct|default(0) * 100
+                ) }}%
+            </strong>
+        </span>
+
+        <span>
+            Maximum positions per market:
+            <strong id="riskPositionsPerMarketLimit">
+                {{ risk_limits.max_positions_per_market|default(0) }}
+            </strong>
+        </span>
+
+        <span id="riskLastUpdated">
+            Live risk state loaded
+        </span>
+    </div>
+</div>
+
+
 <div class="dashboard-grid">
 
     <div>
 
+        <!-- LIVE OPPORTUNITY FEED -->
         <div class="panel">
-
             <div class="panel-header">
-
-                <h2>Live Signals</h2>
-
-                <span>{{ signal_count }} Active</span>
-
-            </div>
-
-            {% for signal in signals %}
-
-            <div class="signal-card">
-
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-
-                    <div>
-
-                        <div class="signal-title">
-
-                            {{ signal.market_slug }}
-
-                        </div>
-
-                        <div class="signal-outcome">
-
-                            {{ signal.outcome }}
-
-                        </div>
-
-                    </div>
-
-                    <div
-                        style="
-                        background:#00d08422;
-                        color:#00d084;
-                        padding:6px 14px;
-                        border-radius:999px;
-                        font-size:13px;
-                        font-weight:600;
-                        "
-                    >
-
-                        {{ signal.conviction_level }}
-
-                    </div>
-
+                <div>
+                    <h2>⚡ Live Opportunity Feed</h2>
+                    <small>Strictly filtered, actionable signals</small>
                 </div>
 
+                <span>
+                    {{ opportunity_count|default(0) }} Qualified
+                </span>
+            </div>
 
-                <div style="margin:18px 0 8px;">
+            {% if opportunities %}
+
+                {% for signal in opportunities %}
+
+                    {% set opportunity = signal.opportunity %}
+                    {% set decision = signal.decision|default({}) %}
+                    {% set adaptive = decision.adaptive|default({}) %}
+                    {% set adaptive_score =
+                        opportunity.adaptive_score|default(
+                            decision.adaptive_score|default(opportunity.score)
+                        )
+                    %}
+                    {% set adaptive_delta =
+                        opportunity.adaptive_adjustment|default(
+                            decision.adaptive_adjustment|default(0)
+                        )
+                    %}
+                    {% set historical_edge =
+                        adaptive.historical_adjustment|default(0)
+                    %}
+                    {% set pattern_edge =
+                        adaptive.pattern_adjustment|default(0)
+                    %}
+                    {% set adaptive_reliability =
+                        adaptive.reliability_multiplier|default(
+                            opportunity.adaptive_reliability|default(0)
+                        )
+                    %}
+                    {% set adaptive_bias =
+                        opportunity.adaptive_bias|default(
+                            decision.adaptive_bias|default("NEUTRAL")
+                        )
+                    %}
+
+                    {% if opportunity.tier == "ELITE" %}
+                        {% set tier_color = "#ff4d6d" %}
+                        {% set tier_background = "#ff4d6d22" %}
+                        {% set tier_icon = "🔥" %}
+                    {% elif opportunity.tier == "PRIME" %}
+                        {% set tier_color = "#00d084" %}
+                        {% set tier_background = "#00d08422" %}
+                        {% set tier_icon = "⚡" %}
+                    {% else %}
+                        {% set tier_color = "#4da3ff" %}
+                        {% set tier_background = "#4da3ff22" %}
+                        {% set tier_icon = "👁" %}
+                    {% endif %}
 
                     <div
+                        class="signal-card"
                         style="
-                        display:flex;
-                        justify-content:space-between;
-                        margin-bottom:8px;
-                        font-size:13px;
-                        color:#95a5bd;
+                            border:1px solid {{ tier_color }};
+                            border-left:5px solid {{ tier_color }};
+                            margin-bottom:18px;
+                            background:
+                                linear-gradient(
+                                    135deg,
+                                    {{ tier_background }},
+                                    transparent 55%
+                                );
                         "
                     >
+                        <div
+                            style="
+                                display:flex;
+                                justify-content:space-between;
+                                align-items:flex-start;
+                                gap:18px;
+                            "
+                        >
+                            <div style="min-width:0;">
+                                <div
+                                    style="
+                                        display:flex;
+                                        align-items:center;
+                                        gap:10px;
+                                        flex-wrap:wrap;
+                                        margin-bottom:8px;
+                                    "
+                                >
+                                    <span
+                                        style="
+                                            background:{{ tier_background }};
+                                            color:{{ tier_color }};
+                                            border:1px solid {{ tier_color }};
+                                            padding:6px 11px;
+                                            border-radius:999px;
+                                            font-size:12px;
+                                            font-weight:800;
+                                            letter-spacing:.06em;
+                                        "
+                                    >
+                                        {{ tier_icon }} {{ opportunity.tier }}
+                                    </span>
 
-                        <span>Confidence</span>
+                                    <span
+                                        style="
+                                            background:#ffffff0d;
+                                            color:#c7d0df;
+                                            padding:6px 11px;
+                                            border-radius:999px;
+                                            font-size:12px;
+                                            font-weight:700;
+                                        "
+                                    >
+                                        {{ opportunity.action }}
+                                    </span>
 
-                        <span>{{ signal.conviction_score }}%</span>
+                                    <span
+                                        style="
+                                            background:#ffffff0d;
+                                            color:#c7d0df;
+                                            padding:6px 11px;
+                                            border-radius:999px;
+                                            font-size:12px;
+                                            font-weight:700;
+                                        "
+                                    >
+                                        {{ opportunity.confidence_label }}
+                                        CONFIDENCE
+                                    </span>
+                                </div>
 
-                    </div>
+                                <div
+                                    class="signal-title"
+                                    style="
+                                        font-size:18px;
+                                        overflow-wrap:anywhere;
+                                    "
+                                >
+                                    {{ signal.market_slug }}
+                                </div>
 
-                    <div
-                        style="
-                        height:10px;
-                        background:#1b2331;
-                        border-radius:999px;
-                        overflow:hidden;
-                        "
-                    >
+                                <div
+                                    style="
+                                        margin-top:7px;
+                                        color:#95a5bd;
+                                        font-size:14px;
+                                    "
+                                >
+                                    Recommended outcome:
+
+                                    <strong style="color:#ffffff;">
+                                        {{ opportunity.recommended_outcome }}
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div
+                                style="
+                                    min-width:110px;
+                                    text-align:center;
+                                    background:{{ tier_background }};
+                                    border:1px solid {{ tier_color }};
+                                    border-radius:14px;
+                                    padding:12px;
+                                "
+                            >
+                                <div
+                                    style="
+                                        font-size:30px;
+                                        line-height:1;
+                                        font-weight:900;
+                                        color:{{ tier_color }};
+                                    "
+                                >
+                                    {{ opportunity.score }}
+                                </div>
+
+                                <small
+                                    style="
+                                        display:block;
+                                        margin-top:6px;
+                                        color:#95a5bd;
+                                        font-weight:700;
+                                    "
+                                >
+                                    NEXORA SCORE
+                                </small>
+                            </div>
+                        </div>
 
                         <div
                             style="
-                            height:100%;
-                            width:{{ signal.conviction_score }}%;
-                            background:linear-gradient(90deg,#00d084,#4da3ff);
-                            ">
+                                display:grid;
+                                grid-template-columns:
+                                    repeat(auto-fit,minmax(125px,1fr));
+                                gap:12px;
+                                margin-top:20px;
+                            "
+                        >
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:13px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Entry Price
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ opportunity.entry_price }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:13px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Entry Value
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ opportunity.entry_value }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:13px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Max Gross Upside
+                                </small>
+
+                                <h3
+                                    style="
+                                        margin:6px 0 0;
+                                        color:#00d084;
+                                    "
+                                >
+                                    +{{ opportunity.remaining_upside_pct }}%
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:13px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Wallets
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ opportunity.wallet_count }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:13px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Wallet Quality
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ opportunity.wallet_quality }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:13px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Convergence
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ opportunity.convergence }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:13px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Pressure
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ opportunity.pressure }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:13px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Opposition Safety
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ opportunity.opposition_safety }}
+                                </h3>
+                            </div>
                         </div>
 
+                        <div class="dual-score-grid">
+                            <div class="dual-score-card">
+                                <div class="dual-score-label">
+                                    Decision Engine
+                                </div>
+                                <div
+                                    class="dual-score-value"
+                                    style="color:{{ tier_color }};"
+                                >
+                                    {{ opportunity.score }}
+                                </div>
+                                <div class="adaptive-delta" style="color:#95a5bd;">
+                                    Deterministic baseline
+                                </div>
+                            </div>
+
+                            <div class="dual-score-card">
+                                <div class="dual-score-label">
+                                    Adaptive Intelligence
+                                </div>
+                                <div
+                                    class="dual-score-value"
+                                    style="
+                                        color:
+                                        {% if adaptive_delta > 0 %}
+                                            #00d084
+                                        {% elif adaptive_delta < 0 %}
+                                            #ff4d6d
+                                        {% else %}
+                                            #ffffff
+                                        {% endif %};
+                                    "
+                                >
+                                    {{ "%.2f"|format(adaptive_score) }}
+                                </div>
+                                <div
+                                    class="adaptive-delta"
+                                    style="
+                                        color:
+                                        {% if adaptive_delta > 0 %}
+                                            #00d084
+                                        {% elif adaptive_delta < 0 %}
+                                            #ff4d6d
+                                        {% else %}
+                                            #95a5bd
+                                        {% endif %};
+                                    "
+                                >
+                                    {% if adaptive_delta > 0 %}▲ +{% elif adaptive_delta < 0 %}▼ {% endif %}
+                                    {{ "%.2f"|format(adaptive_delta) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="adaptive-metrics-grid">
+                            <div class="adaptive-metric">
+                                <small>Historical Edge</small>
+                                <strong
+                                    style="
+                                        color:
+                                        {% if historical_edge > 0 %}
+                                            #00d084
+                                        {% elif historical_edge < 0 %}
+                                            #ff4d6d
+                                        {% else %}
+                                            #ffffff
+                                        {% endif %};
+                                    "
+                                >
+                                    {% if historical_edge > 0 %}+{% endif %}
+                                    {{ "%.2f"|format(historical_edge) }}
+                                </strong>
+                            </div>
+
+                            <div class="adaptive-metric">
+                                <small>Pattern Edge</small>
+                                <strong
+                                    style="
+                                        color:
+                                        {% if pattern_edge > 0 %}
+                                            #00d084
+                                        {% elif pattern_edge < 0 %}
+                                            #ff4d6d
+                                        {% else %}
+                                            #ffffff
+                                        {% endif %};
+                                    "
+                                >
+                                    {% if pattern_edge > 0 %}+{% endif %}
+                                    {{ "%.2f"|format(pattern_edge) }}
+                                </strong>
+                            </div>
+
+                            <div class="adaptive-metric">
+                                <small>Reliability</small>
+                                <strong>
+                                    {{ "%.0f"|format(adaptive_reliability * 100) }}%
+                                </strong>
+                            </div>
+
+                            <div class="adaptive-metric">
+                                <small>Adaptive Bias</small>
+                                <strong>
+                                    {{ adaptive_bias }}
+                                </strong>
+                            </div>
+
+                            <div class="adaptive-metric">
+                                <small>Mode</small>
+                                <strong style="color:#7db8ff;">
+                                    OBSERVATION
+                                </strong>
+                            </div>
+                        </div>
+
+                        {% if adaptive.explanation %}
+                        <details class="adaptive-explainer">
+                            <summary>AI Explanation</summary>
+
+                            <div class="adaptive-explainer-body">
+                                {% for item in adaptive.explanation %}
+                                <div class="adaptive-explanation-line">
+                                    <span>✓</span>
+                                    <span>{{ item }}</span>
+                                </div>
+                                {% endfor %}
+
+                                <div class="adaptive-explanation-line">
+                                    <span>•</span>
+                                    <span>
+                                        Original action preserved:
+                                        {{ adaptive.original_action|default(
+                                            opportunity.action
+                                        ) }}
+                                    </span>
+                                </div>
+                            </div>
+                        </details>
+                        {% endif %}
+
+                        {% if opportunity.reasons %}
+                        <div
+                            style="
+                                margin-top:18px;
+                                padding:14px;
+                                background:#ffffff08;
+                                border-radius:10px;
+                            "
+                        >
+                            <div
+                                style="
+                                    color:#95a5bd;
+                                    font-size:12px;
+                                    font-weight:800;
+                                    letter-spacing:.06em;
+                                    margin-bottom:9px;
+                                "
+                            >
+                                WHY THIS QUALIFIED
+                            </div>
+
+                            {% for reason in opportunity.reasons[:3] %}
+                            <div
+                                style="
+                                    display:flex;
+                                    gap:8px;
+                                    margin-top:7px;
+                                    font-size:14px;
+                                "
+                            >
+                                <span style="color:{{ tier_color }};">
+                                    ✓
+                                </span>
+
+                                <span>{{ reason }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div
+                            style="
+                                display:flex;
+                                justify-content:space-between;
+                                align-items:center;
+                                gap:12px;
+                                margin-top:18px;
+                                color:#95a5bd;
+                                font-size:13px;
+                            "
+                        >
+                            <span>
+                                Signal age:
+                                {{ opportunity.age_seconds }} seconds
+                            </span>
+
+                            {% if signal.signal_uuid %}
+                            <a
+                                href="/signals/{{ signal.signal_uuid }}"
+                                style="
+                                    color:{{ tier_color }};
+                                    text-decoration:none;
+                                    font-weight:700;
+                                "
+                            >
+                                Inspect Opportunity →
+                            </a>
+                            {% endif %}
+                        </div>
                     </div>
 
-                </div>
+                {% endfor %}
 
+            {% else %}
 
                 <div
                     style="
-                    display:grid;
-                    grid-template-columns:repeat(4,1fr);
-                    gap:16px;
-                    margin-top:18px;
+                        padding:24px;
+                        background:#ffffff08;
+                        border:1px dashed #344258;
+                        border-radius:12px;
+                        text-align:center;
                     "
-                ><div
-    style="
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-top:18px;
-    color:#95a5bd;
-    font-size:13px;
-    "
->
-    <div>Updated moments ago</div>
-
-    <a
-        href="/signals/{{ signal.signal_uuid }}"
-        style="
-        color:#4da3ff;
-        text-decoration:none;
-        font-weight:600;
-        "
-    >
-        View →
-    </a>
-</div>
-
-
-                    <div>
-
-                        <small>Wallets</small>
-
-                        <h3>{{ signal.wallet_count }}</h3>
-
+                >
+                    <div style="font-size:30px;margin-bottom:10px;">
+                        🎯
                     </div>
 
-                    <div>
+                    <strong>
+                        No qualified opportunities right now
+                    </strong>
 
-                        <small>Pressure</small>
-
-                        <h3>{{ signal.pressure_score }}</h3>
-
-                    </div>
-
-                    <div>
-
-                        <small>Conviction</small>
-
-                        <h3>{{ signal.conviction_score }}</h3>
-
-                    </div>
-
-                    <div>
-
-                        <small>Opposition</small>
-
-                        <h3>{{ signal.opposition_level }}</h3>
-
-                    </div>
-
+                    <p
+                        style="
+                            color:#95a5bd;
+                            margin:8px auto 0;
+                            max-width:520px;
+                            line-height:1.5;
+                        "
+                    >
+                        Nexora is monitoring live signals, but none
+                        currently pass the required score, entry value,
+                        wallet quality, convergence, and freshness
+                        filters.
+                    </p>
                 </div>
 
-            </div>
-
-            {% endfor %}
-
+            {% endif %}
         </div>
 
+
+        <!-- ALL RANKED SIGNALS -->
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>🔥 Ranked Opportunities</h2>
+                    <small>Sorted by Nexora Decision Score</small>
+                </div>
+
+                <span>{{ signal_count }} Active</span>
+            </div>
+
+            {% if signals %}
+
+                {% for signal in signals %}
+
+                    {% set decision = signal.decision %}
+                    {% set score = decision.decision_score|default(0) %}
+                    {% set heat = decision.heat|default("COLD") %}
+                    {% set confidence_label = decision.confidence|default("VERY LOW") %}
+                    {% set adaptive = decision.adaptive|default({}) %}
+                    {% set adaptive_score =
+                        decision.adaptive_score|default(score)
+                    %}
+                    {% set adaptive_delta =
+                        decision.adaptive_adjustment|default(0)
+                    %}
+                    {% set historical_edge =
+                        adaptive.historical_adjustment|default(0)
+                    %}
+                    {% set pattern_edge =
+                        adaptive.pattern_adjustment|default(0)
+                    %}
+                    {% set adaptive_reliability =
+                        adaptive.reliability_multiplier|default(0)
+                    %}
+                    {% set adaptive_bias =
+                        decision.adaptive_bias|default("NEUTRAL")
+                    %}
+
+                    {% if heat == "ELITE" %}
+                        {% set heat_color = "#ff4d6d" %}
+                        {% set heat_background = "#ff4d6d22" %}
+                        {% set heat_icon = "🔥" %}
+                    {% elif heat == "HOT" %}
+                        {% set heat_color = "#ff9f43" %}
+                        {% set heat_background = "#ff9f4322" %}
+                        {% set heat_icon = "🟠" %}
+                    {% elif heat == "ACTIVE" %}
+                        {% set heat_color = "#ffd166" %}
+                        {% set heat_background = "#ffd16622" %}
+                        {% set heat_icon = "🟡" %}
+                    {% elif heat == "WATCH" %}
+                        {% set heat_color = "#4da3ff" %}
+                        {% set heat_background = "#4da3ff22" %}
+                        {% set heat_icon = "🔵" %}
+                    {% else %}
+                        {% set heat_color = "#95a5bd" %}
+                        {% set heat_background = "#95a5bd22" %}
+                        {% set heat_icon = "⚪" %}
+                    {% endif %}
+
+                    <div
+                        class="signal-card"
+                        style="
+                            border-left:4px solid {{ heat_color }};
+                            margin-bottom:18px;
+                        "
+                    >
+                        <div
+                            style="
+                                display:flex;
+                                justify-content:space-between;
+                                align-items:flex-start;
+                                gap:18px;
+                            "
+                        >
+                            <div style="min-width:0;">
+                                <div
+                                    class="signal-title"
+                                    style="
+                                        overflow-wrap:anywhere;
+                                        margin-bottom:6px;
+                                    "
+                                >
+                                    {{ signal.market_slug }}
+                                </div>
+
+                                <div
+                                    class="signal-outcome"
+                                    style="
+                                        display:flex;
+                                        gap:8px;
+                                        align-items:center;
+                                        flex-wrap:wrap;
+                                    "
+                                >
+                                    <strong>
+                                        Outcome:
+                                        {{ signal.outcome|default("Unknown") }}
+                                    </strong>
+
+                                    <span style="color:#95a5bd;">·</span>
+
+                                    <span>
+                                        Operation:
+                                        {{ signal.side|default("Unknown") }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div
+                                style="
+                                    min-width:115px;
+                                    text-align:center;
+                                    background:{{ heat_background }};
+                                    color:{{ heat_color }};
+                                    border:1px solid {{ heat_color }};
+                                    padding:10px 14px;
+                                    border-radius:12px;
+                                "
+                            >
+                                <div
+                                    style="
+                                        font-size:12px;
+                                        font-weight:700;
+                                        letter-spacing:.08em;
+                                    "
+                                >
+                                    {{ heat_icon }} {{ heat }}
+                                </div>
+
+                                <div
+                                    style="
+                                        font-size:28px;
+                                        line-height:1.1;
+                                        font-weight:800;
+                                        margin-top:4px;
+                                    "
+                                >
+                                    {{ score }}
+                                </div>
+
+                                <div style="font-size:12px;opacity:.85;">
+                                    NEXORA SCORE
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            style="
+                                display:flex;
+                                gap:10px;
+                                flex-wrap:wrap;
+                                margin-top:16px;
+                            "
+                        >
+                            <span
+                                style="
+                                    background:#00d08422;
+                                    color:#00d084;
+                                    padding:7px 12px;
+                                    border-radius:999px;
+                                    font-size:13px;
+                                    font-weight:700;
+                                "
+                            >
+                                {{ decision.grade }} ·
+                                {{ decision.action }}
+                            </span>
+
+                            <span
+                                style="
+                                    background:#4da3ff22;
+                                    color:#4da3ff;
+                                    padding:7px 12px;
+                                    border-radius:999px;
+                                    font-size:13px;
+                                    font-weight:700;
+                                "
+                            >
+                                {{ confidence_label }} CONFIDENCE
+                            </span>
+
+                            <span
+                                style="
+                                    background:#ffffff0d;
+                                    color:#c7d0df;
+                                    padding:7px 12px;
+                                    border-radius:999px;
+                                    font-size:13px;
+                                    font-weight:600;
+                                "
+                            >
+                                {{ signal.status|default("UNKNOWN") }}
+                            </span>
+                        </div>
+
+                        <div class="dual-score-grid">
+                            <div class="dual-score-card">
+                                <div class="dual-score-label">
+                                    Decision Engine
+                                </div>
+                                <div
+                                    class="dual-score-value"
+                                    style="color:{{ heat_color }};"
+                                >
+                                    {{ score }}
+                                </div>
+                                <div class="adaptive-delta" style="color:#95a5bd;">
+                                    {{ decision.grade|default("F") }} ·
+                                    {{ decision.action|default("AVOID") }}
+                                </div>
+                            </div>
+
+                            <div class="dual-score-card">
+                                <div class="dual-score-label">
+                                    Adaptive Intelligence
+                                </div>
+                                <div
+                                    class="dual-score-value"
+                                    style="
+                                        color:
+                                        {% if adaptive_delta > 0 %}
+                                            #00d084
+                                        {% elif adaptive_delta < 0 %}
+                                            #ff4d6d
+                                        {% else %}
+                                            #ffffff
+                                        {% endif %};
+                                    "
+                                >
+                                    {{ "%.2f"|format(adaptive_score) }}
+                                </div>
+                                <div
+                                    class="adaptive-delta"
+                                    style="
+                                        color:
+                                        {% if adaptive_delta > 0 %}
+                                            #00d084
+                                        {% elif adaptive_delta < 0 %}
+                                            #ff4d6d
+                                        {% else %}
+                                            #95a5bd
+                                        {% endif %};
+                                    "
+                                >
+                                    {% if adaptive_delta > 0 %}▲ +{% elif adaptive_delta < 0 %}▼ {% endif %}
+                                    {{ "%.2f"|format(adaptive_delta) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="adaptive-metrics-grid">
+                            <div class="adaptive-metric">
+                                <small>Historical Edge</small>
+                                <strong>
+                                    {% if historical_edge > 0 %}+{% endif %}
+                                    {{ "%.2f"|format(historical_edge) }}
+                                </strong>
+                            </div>
+
+                            <div class="adaptive-metric">
+                                <small>Pattern Edge</small>
+                                <strong>
+                                    {% if pattern_edge > 0 %}+{% endif %}
+                                    {{ "%.2f"|format(pattern_edge) }}
+                                </strong>
+                            </div>
+
+                            <div class="adaptive-metric">
+                                <small>Reliability</small>
+                                <strong>
+                                    {{ "%.0f"|format(adaptive_reliability * 100) }}%
+                                </strong>
+                            </div>
+
+                            <div class="adaptive-metric">
+                                <small>Adaptive Bias</small>
+                                <strong>{{ adaptive_bias }}</strong>
+                            </div>
+
+                            <div class="adaptive-metric">
+                                <small>Mode</small>
+                                <strong style="color:#7db8ff;">
+                                    OBSERVATION
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div
+                            style="
+                                display:grid;
+                                grid-template-columns:
+                                    repeat(auto-fit,minmax(120px,1fr));
+                                gap:12px;
+                                margin-top:20px;
+                            "
+                        >
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:12px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Wallets
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ signal.wallet_count|default(0) }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:12px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Pressure
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ decision.components.pressure|default(0) }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:12px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Convergence
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ decision.components.convergence|default(0) }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:12px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Wallet Quality
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ decision.components.wallet_quality|default(0) }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:12px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Opposition Safety
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ decision.components.opposition|default(0) }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:12px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Avg. Entry
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ signal.avg_entry|default(0) }}
+                                </h3>
+                            </div>
+
+                            <div
+                                style="
+                                    background:#ffffff08;
+                                    padding:12px;
+                                    border-radius:10px;
+                                "
+                            >
+                                <small style="color:#95a5bd;">
+                                    Entry Value
+                                </small>
+
+                                <h3 style="margin:6px 0 0;">
+                                    {{ decision.components.entry_value|default(0) }}
+                                </h3>
+                            </div>
+                        </div>
+
+                        {% if adaptive.explanation %}
+                        <details class="adaptive-explainer">
+                            <summary>Adaptive AI Explanation</summary>
+
+                            <div class="adaptive-explainer-body">
+                                {% for item in adaptive.explanation %}
+                                <div class="adaptive-explanation-line">
+                                    <span>✓</span>
+                                    <span>{{ item }}</span>
+                                </div>
+                                {% endfor %}
+
+                                <div class="adaptive-explanation-line">
+                                    <span>•</span>
+                                    <span>
+                                        Phase 4.2 preserved the original
+                                        {{ adaptive.original_action|default(
+                                            decision.action|default("AVOID")
+                                        ) }}
+                                        action.
+                                    </span>
+                                </div>
+                            </div>
+                        </details>
+                        {% endif %}
+
+                        {% if decision.reasons %}
+                        <div
+                            style="
+                                margin-top:20px;
+                                padding:14px;
+                                background:#ffffff08;
+                                border-radius:10px;
+                            "
+                        >
+                            <div
+                                style="
+                                    font-size:12px;
+                                    color:#95a5bd;
+                                    font-weight:700;
+                                    letter-spacing:.06em;
+                                    margin-bottom:10px;
+                                "
+                            >
+                                WHY NEXORA RANKED THIS SIGNAL
+                            </div>
+
+                            {% for reason in decision.reasons %}
+                            <div
+                                style="
+                                    display:flex;
+                                    gap:8px;
+                                    margin-top:7px;
+                                    font-size:14px;
+                                    line-height:1.45;
+                                "
+                            >
+                                <span style="color:#00d084;">✓</span>
+                                <span>{{ reason }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div
+                            style="
+                                display:flex;
+                                justify-content:space-between;
+                                align-items:center;
+                                margin-top:18px;
+                                color:#95a5bd;
+                                font-size:13px;
+                            "
+                        >
+                            <div>
+                                Total size:
+                                {{ signal.total_size|default(0) }}
+                            </div>
+
+                            {% if signal.signal_uuid %}
+                            <a
+                                href="/signals/{{ signal.signal_uuid }}"
+                                style="
+                                    color:#4da3ff;
+                                    text-decoration:none;
+                                    font-weight:600;
+                                "
+                            >
+                                View Signal →
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="wallet-row">
+                    <div>
+                        No active signals currently meet the engine criteria.
+                    </div>
+                </div>
+
+            {% endif %}
+        </div>
 
         <div class="panel">
-
-    <div class="panel-header">
-
-        <h2>Recent Activity</h2>
-
-    </div>
-
-    {% if recent_events %}
-
-        {% for event in recent_events %}
-
-        <div class="wallet-row">
-
-            <div>
-
-                <strong>{{ event.event_type }}</strong><br>
-
-                <small>
-                    {{ event.market_slug }}
-                </small>
-
+            <div class="panel-header">
+                <h2>Recent Activity</h2>
             </div>
 
-            <div style="text-align:right;">
+            {% if recent_events %}
 
-                <strong>
-                    {{ event.new_status }}
-                </strong><br>
+                {% for event in recent_events %}
+                <div class="wallet-row">
+                    <div>
+                        <strong>{{ event.event_type }}</strong><br>
 
-                <small>
-                    {{ event.new_confidence }}%
-                </small>
+                        <small>
+                            {{ event.market_slug }}
+                        </small>
+                    </div>
 
-            </div>
+                    <div style="text-align:right;">
+                        <strong>
+                            {{ event.new_status }}
+                        </strong><br>
 
+                        <small>
+                            {{ event.new_confidence }}%
+                        </small>
+                    </div>
+                </div>
+                {% endfor %}
+
+            {% else %}
+
+                <div class="wallet-row">
+                    <div>No recent signal events.</div>
+                </div>
+
+            {% endif %}
         </div>
 
-        {% endfor %}
 
-    {% else %}
-
-        <div class="wallet-row">
-
-            <div>
-
-                No recent signal events.
-
+        <div class="panel" id="smartMoneyPanel">
+            <div class="panel-header">
+                <h2>Live Smart Money Feed</h2>
+                <span>Auto-refreshing</span>
             </div>
 
+            <div id="smartMoneyFeed">
+                <div class="wallet-row">
+                    <div>Loading smart money activity...</div>
+                </div>
+            </div>
         </div>
 
-    {% endif %}
-
-</div>
-
-
     </div>
-
 
 
     <div>
 
         <div class="panel">
-
             <div class="panel-header">
-
                 <h2>Engine Health</h2>
-
             </div>
 
             <div class="wallet-row">
-
                 <div>Markets Collector</div>
-
                 <div style="color:#00d084;">●</div>
-
             </div>
 
             <div class="wallet-row">
-
                 <div>Trade Collector</div>
-
                 <div style="color:#00d084;">●</div>
-
             </div>
 
             <div class="wallet-row">
-
                 <div>Outcome Collector</div>
-
                 <div style="color:#00d084;">●</div>
-
             </div>
 
             <div class="wallet-row">
-
                 <div>Signal Engine</div>
-
                 <div style="color:#00d084;">●</div>
-
             </div>
 
             <div class="wallet-row">
-
-                <div>Scheduler</div>
-
+                <div>Decision Engine v2</div>
                 <div style="color:#00d084;">●</div>
-
             </div>
 
+            <div class="wallet-row">
+                <div>Paper Trading Engine</div>
+                <div style="color:#00d084;">●</div>
+            </div>
+
+            <div class="wallet-row">
+                <div>Historical Performance Brain</div>
+                <div style="color:#00d084;">●</div>
+            </div>
+
+            <div class="wallet-row">
+                <div>Pattern Engine</div>
+                <div style="color:#00d084;">●</div>
+            </div>
+
+            <div class="wallet-row">
+                <div>Adaptive Layer · Observation</div>
+                <div style="color:#4da3ff;">●</div>
+            </div>
+
+            <div class="wallet-row">
+                <div>Risk Engine</div>
+                <div id="riskEngineHealthDot" style="color:#00d084;">●</div>
+            </div>
+
+            <div class="wallet-row">
+                <div>Performance Lab</div>
+                <div style="color:#00d084;">●</div>
+            </div>
+
+            <div class="wallet-row">
+                <div>Scheduler</div>
+                <div style="color:#00d084;">●</div>
+            </div>
         </div>
 
 
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Paper Portfolio</h2>
+
+                <a
+                    href="/paper-portfolio"
+                    style="
+                        color:#4da3ff;
+                        text-decoration:none;
+                        font-size:13px;
+                        font-weight:600;
+                    "
+                >
+                    Open portfolio →
+                </a>
+            </div>
+
+            {% set paper_summary = paper_portfolio.summary|default({}) %}
+
+            <div class="wallet-row">
+                <div>Total Equity</div>
+                <div style="font-weight:700;">
+                    ${{ "%.2f"|format(paper_summary.total_equity|default(0)) }}
+                </div>
+            </div>
+
+            <div class="wallet-row">
+                <div>Open Positions</div>
+                <div style="font-weight:700;">
+                    {{ paper_summary.open_positions|default(0) }}
+                </div>
+            </div>
+
+            <div class="wallet-row">
+                <div>Realized P/L</div>
+                <div
+                    style="
+                        font-weight:700;
+                        color:{% if paper_summary.realized_pnl|default(0) >= 0 %}#00d084{% else %}#ff4d6d{% endif %};
+                    "
+                >
+                    ${{ "%.2f"|format(paper_summary.realized_pnl|default(0)) }}
+                </div>
+            </div>
+
+            <div class="wallet-row">
+                <div>Unrealized P/L</div>
+                <div
+                    style="
+                        font-weight:700;
+                        color:{% if paper_summary.unrealized_pnl|default(0) >= 0 %}#00d084{% else %}#ff4d6d{% endif %};
+                    "
+                >
+                    ${{ "%.2f"|format(paper_summary.unrealized_pnl|default(0)) }}
+                </div>
+            </div>
+        </div>
+
 
         <div class="panel">
-
             <div class="panel-header">
-
                 <h2>Top Wallets</h2>
 
+                <a
+                    href="/wallet-rankings"
+                    style="
+                        color:#4da3ff;
+                        text-decoration:none;
+                        font-size:13px;
+                        font-weight:600;
+                    "
+                >
+                    View all →
+                </a>
             </div>
 
             {% for wallet in wallets[:8] %}
-
-            <div class="wallet-row">
-
+            <a
+                href="/wallets/{{ wallet.wallet_address }}"
+                class="wallet-row"
+                style="
+                    color:inherit;
+                    text-decoration:none;
+                "
+            >
                 <div>
-
                     <strong>#{{ loop.index }}</strong><br>
-
                     {{ wallet.wallet_address[:10] }}...
-
                 </div>
 
                 <div style="text-align:right;">
-
                     <strong>{{ wallet.score }}</strong><br>
-
                     <small>Nexora Score</small>
-
                 </div>
-
+            </a>
+            {% else %}
+            <div class="wallet-row">
+                <div>No wallet rankings available.</div>
             </div>
-
             {% endfor %}
-
         </div>
 
 
-
         <div class="panel">
-
             <div class="panel-header">
-
                 <h2>Trending Markets</h2>
-
             </div>
 
             {% for market in markets[:6] %}
-
             <div class="wallet-row">
-
                 <div>
-
-                    {{ market.slug[:30] }}
-
+                    {{ market.slug[:40] }}
                 </div>
-
             </div>
-
+            {% else %}
+            <div class="wallet-row">
+                <div>No cached markets available.</div>
+            </div>
             {% endfor %}
-
         </div>
 
     </div>
 
 </div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const notificationButton =
+        document.getElementById("testNotification");
+
+    const systemStatusText =
+        document.getElementById("systemStatusText");
+
+    const riskElements = {
+        statusBadge: document.getElementById("riskTradingStatus"),
+        statusText: document.getElementById("riskTradingStatusText"),
+        openPositions: document.getElementById("riskOpenPositions"),
+        maxOpenPositions: document.getElementById("riskMaxOpenPositions"),
+        positionsBar: document.getElementById("riskPositionsBar"),
+        exposurePct: document.getElementById("riskExposurePct"),
+        exposureLimitPct:
+            document.getElementById("riskExposureLimitPct"),
+        exposureBar: document.getElementById("riskExposureBar"),
+        committedCapital:
+            document.getElementById("riskCommittedCapital"),
+        cashBalance: document.getElementById("riskCashBalance"),
+        dailyPnl: document.getElementById("riskDailyPnl"),
+        dailyLossLimit:
+            document.getElementById("riskDailyLossLimit"),
+        dailyLossBar: document.getElementById("riskDailyLossBar"),
+        totalEquity: document.getElementById("riskTotalEquity"),
+        reservedBalance:
+            document.getElementById("riskReservedBalance"),
+        riskLevel: document.getElementById("riskLevel"),
+        riskLevelDetail:
+            document.getElementById("riskLevelDetail"),
+        marketExposureLimit:
+            document.getElementById("riskMarketExposureLimit"),
+        positionsPerMarketLimit:
+            document.getElementById("riskPositionsPerMarketLimit"),
+        lastUpdated: document.getElementById("riskLastUpdated"),
+        healthDot: document.getElementById("riskEngineHealthDot")
+    };
+
+    function safeNumber(value, fallback = 0) {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : fallback;
+    }
+
+    function formatMoney(value) {
+        return safeNumber(value).toLocaleString(
+            undefined,
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        );
+    }
+
+    function clampPercentage(value) {
+        return Math.max(0, Math.min(100, safeNumber(value)));
+    }
+
+    function setProgressState(element, percentage) {
+        if (!element) {
+            return;
+        }
+
+        const safePercentage = clampPercentage(percentage);
+
+        element.style.width = `${safePercentage}%`;
+        element.classList.remove("warning", "danger");
+
+        if (safePercentage >= 90) {
+            element.classList.add("danger");
+        } else if (safePercentage >= 70) {
+            element.classList.add("warning");
+        }
+    }
+
+    function getRiskLevel(
+        status,
+        exposureUtilization,
+        positionUtilization,
+        dailyLossUtilization
+    ) {
+        if (
+            status !== "ACTIVE"
+            || exposureUtilization >= 100
+            || positionUtilization >= 100
+            || dailyLossUtilization >= 100
+        ) {
+            return {
+                label: "CRITICAL",
+                color: "#ff4d6d",
+                detail: "Trading protection is engaged"
+            };
+        }
+
+        const highestUtilization = Math.max(
+            exposureUtilization,
+            positionUtilization,
+            dailyLossUtilization
+        );
+
+        if (highestUtilization >= 85) {
+            return {
+                label: "HIGH",
+                color: "#ff9f43",
+                detail: "Portfolio is near a configured limit"
+            };
+        }
+
+        if (highestUtilization >= 60) {
+            return {
+                label: "MODERATE",
+                color: "#ffd166",
+                detail: "Risk capacity is being actively used"
+            };
+        }
+
+        return {
+            label: "LOW",
+            color: "#00d084",
+            detail: "Portfolio is within comfortable limits"
+        };
+    }
+
+    function updateRiskDashboard(payload) {
+        const portfolio = payload?.portfolio || {};
+        const limits = payload?.limits || {};
+
+        const status = String(
+            portfolio.trading_status || "UNKNOWN"
+        ).toUpperCase();
+
+        const openPositions =
+            safeNumber(portfolio.open_positions);
+        const maxOpenPositions =
+            safeNumber(limits.max_open_positions);
+
+        const exposurePct =
+            safeNumber(portfolio.total_exposure_pct);
+        const maxExposurePct =
+            safeNumber(limits.max_total_exposure_pct);
+
+        const dailyPnl =
+            safeNumber(portfolio.daily_realized_pnl);
+        const dailyLossLimit =
+            Math.abs(safeNumber(limits.max_daily_realized_loss));
+
+        const positionUtilization =
+            maxOpenPositions > 0
+                ? (openPositions / maxOpenPositions) * 100
+                : 0;
+
+        const exposureUtilization =
+            maxExposurePct > 0
+                ? (exposurePct / maxExposurePct) * 100
+                : 0;
+
+        const dailyLossUtilization =
+            dailyLossLimit > 0 && dailyPnl < 0
+                ? (-dailyPnl / dailyLossLimit) * 100
+                : 0;
+
+        if (riskElements.statusText) {
+            riskElements.statusText.textContent =
+                status.replaceAll("_", " ");
+        }
+
+        if (riskElements.statusBadge) {
+            const active = status === "ACTIVE";
+            const color = active ? "#00d084" : "#ff4d6d";
+
+            riskElements.statusBadge.style.color = color;
+            riskElements.statusBadge.style.borderColor =
+                `${color}73`;
+            riskElements.statusBadge.style.background =
+                `${color}1f`;
+        }
+
+        if (riskElements.openPositions) {
+            riskElements.openPositions.textContent = openPositions;
+        }
+
+        if (riskElements.maxOpenPositions) {
+            riskElements.maxOpenPositions.textContent =
+                maxOpenPositions;
+        }
+
+        if (riskElements.exposurePct) {
+            riskElements.exposurePct.textContent =
+                (exposurePct * 100).toFixed(1);
+        }
+
+        if (riskElements.exposureLimitPct) {
+            riskElements.exposureLimitPct.textContent =
+                (maxExposurePct * 100).toFixed(1);
+        }
+
+        if (riskElements.committedCapital) {
+            riskElements.committedCapital.textContent =
+                formatMoney(portfolio.committed_capital);
+        }
+
+        if (riskElements.cashBalance) {
+            riskElements.cashBalance.textContent =
+                formatMoney(portfolio.cash_balance);
+        }
+
+        if (riskElements.dailyPnl) {
+            const prefix = dailyPnl >= 0 ? "+" : "-";
+            riskElements.dailyPnl.textContent =
+                `${prefix}$${formatMoney(Math.abs(dailyPnl))}`;
+            riskElements.dailyPnl.style.color =
+                dailyPnl >= 0 ? "#00d084" : "#ff4d6d";
+        }
+
+        if (riskElements.dailyLossLimit) {
+            riskElements.dailyLossLimit.textContent =
+                formatMoney(dailyLossLimit);
+        }
+
+        if (riskElements.totalEquity) {
+            riskElements.totalEquity.textContent =
+                formatMoney(portfolio.total_equity);
+        }
+
+        if (riskElements.reservedBalance) {
+            riskElements.reservedBalance.textContent =
+                formatMoney(portfolio.reserved_balance);
+        }
+
+        if (riskElements.marketExposureLimit) {
+            riskElements.marketExposureLimit.textContent =
+                `${(
+                    safeNumber(limits.max_market_exposure_pct) * 100
+                ).toFixed(1)}%`;
+        }
+
+        if (riskElements.positionsPerMarketLimit) {
+            riskElements.positionsPerMarketLimit.textContent =
+                safeNumber(limits.max_positions_per_market);
+        }
+
+        setProgressState(
+            riskElements.positionsBar,
+            positionUtilization
+        );
+        setProgressState(
+            riskElements.exposureBar,
+            exposureUtilization
+        );
+        setProgressState(
+            riskElements.dailyLossBar,
+            dailyLossUtilization
+        );
+
+        const riskLevel = getRiskLevel(
+            status,
+            exposureUtilization,
+            positionUtilization,
+            dailyLossUtilization
+        );
+
+        if (riskElements.riskLevel) {
+            riskElements.riskLevel.textContent = riskLevel.label;
+            riskElements.riskLevel.style.color = riskLevel.color;
+        }
+
+        if (riskElements.riskLevelDetail) {
+            riskElements.riskLevelDetail.textContent =
+                riskLevel.detail;
+        }
+
+        if (riskElements.lastUpdated) {
+            riskElements.lastUpdated.textContent =
+                `Updated ${new Date().toLocaleTimeString()}`;
+        }
+
+        if (riskElements.healthDot) {
+            riskElements.healthDot.style.color =
+                portfolio.status === "ok"
+                    ? "#00d084"
+                    : "#ff4d6d";
+        }
+    }
+
+    async function refreshRiskDashboard() {
+        try {
+            const response = await fetch(
+                "/api/risk",
+                {
+                    cache: "no-store",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `Risk API returned ${response.status}`
+                );
+            }
+
+            const payload = await response.json();
+            updateRiskDashboard(payload);
+
+        } catch (error) {
+            console.error(
+                "Unable to refresh Risk Dashboard:",
+                error
+            );
+
+            if (riskElements.statusText) {
+                riskElements.statusText.textContent =
+                    "RISK API OFFLINE";
+            }
+
+            if (riskElements.statusBadge) {
+                riskElements.statusBadge.style.color =
+                    "#ff4d6d";
+                riskElements.statusBadge.style.borderColor =
+                    "#ff4d6d73";
+                riskElements.statusBadge.style.background =
+                    "#ff4d6d1f";
+            }
+
+            if (riskElements.riskLevel) {
+                riskElements.riskLevel.textContent = "UNKNOWN";
+                riskElements.riskLevel.style.color = "#95a5bd";
+            }
+
+            if (riskElements.riskLevelDetail) {
+                riskElements.riskLevelDetail.textContent =
+                    "Unable to reach Risk Engine";
+            }
+
+            if (riskElements.healthDot) {
+                riskElements.healthDot.style.color = "#ff4d6d";
+            }
+        }
+    }
+
+    if (systemStatusText) {
+        systemStatusText.textContent =
+            "Decision + Adaptive + Risk Engines Online";
+    }
+
+    refreshRiskDashboard();
+    window.setInterval(refreshRiskDashboard, 15000);
+
+    if (!notificationButton) {
+        return;
+    }
+
+    notificationButton.addEventListener(
+        "click",
+        async function () {
+            if (!("Notification" in window)) {
+                alert(
+                    "This browser does not support notifications."
+                );
+                return;
+            }
+
+            if (Notification.permission === "default") {
+                await Notification.requestPermission();
+            }
+
+            if (Notification.permission !== "granted") {
+                alert(
+                    "Notification permission was not granted."
+                );
+                return;
+            }
+
+            new Notification(
+                "🚀 Nexora Test Alert",
+                {
+                    body:
+                        "High-conviction smart-money signal detected."
+                }
+            );
+        }
+    );
+});
+</script>
 
 {% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+{% set baseline = optimizer.baseline|default({}) %}
+{% set recommended = optimizer.recommended|default({}) %}
+{% set improvement = optimizer.expected_improvement|default({}) %}
+<header class="topbar">
+  <div>
+    <h1>STRATEGY OPTIMIZER</h1>
+    <p>Paper-only threshold research across the latest {{ optimizer.sample.analyzed|default(0) }} closed trades</p>
+  </div>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+    <a href="/" class="view-link">← Dashboard</a>
+    <a href="/paper-analytics" class="view-link">Analytics</a>
+    <a href="/paper-portfolio" class="view-link">Paper Fund</a>
+  </div>
+</header>
+
+{% if message %}
+<div class="panel" style="border:1px solid #00d084;margin-bottom:18px;"><strong>{{ message }}</strong></div>
+{% endif %}
+
+<div class="panel" style="margin-bottom:18px;">
+  <form method="get" action="/strategy-optimizer" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;">
+    <label style="display:grid;gap:6px;color:#95a5bd;font-size:12px;">Trade sample
+      <select name="limit" style="padding:10px 12px;border-radius:8px;background:#121a26;color:#fff;border:1px solid #263244;">
+        {% for option in [500,750,1000] %}<option value="{{ option }}" {% if limit == option %}selected{% endif %}>Last {{ option }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit" style="padding:11px 18px;border:0;border-radius:8px;font-weight:700;cursor:pointer;">Run Optimizer</button>
+    <small style="color:#95a5bd;">Run {{ optimizer.run_id|default('—') }} · {{ optimizer.duration_ms|default(0) }} ms</small>
+  </form>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px;">
+  {% for label, value, suffix in [
+    ('Confidence', optimizer.confidence_score, '%'),
+    ('Sample Retained', optimizer.sample.retention_pct, '%'),
+    ('Win Rate Change', improvement.win_rate_points, ' pts'),
+    ('Avg ROI Change', improvement.avg_roi_pct, '%'),
+    ('Profit Factor Change', improvement.profit_factor, ''),
+    ('Net P/L Difference', improvement.net_pnl, '')
+  ] %}
+  <div class="panel" style="margin:0;"><small style="color:#95a5bd;">{{ label }}</small><h2 style="margin:8px 0 0;">{% if label == 'Net P/L Difference' %}${% endif %}{{ value|default(0) }}{{ suffix }}</h2></div>
+  {% endfor %}
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;">
+  <div class="panel">
+    <div class="panel-header"><div><h2>Current Results</h2><small>Trades passing the active paper filters</small></div></div>
+    <p>Trades: <strong>{{ baseline.trades|default(0) }}</strong></p>
+    <p>Win rate: <strong>{{ baseline.win_rate|default(0) }}%</strong></p>
+    <p>Net P/L: <strong>${{ baseline.net_pnl|default(0) }}</strong></p>
+    <p>Average ROI: <strong>{{ baseline.avg_roi_pct|default(0) }}%</strong></p>
+    <p>Profit factor: <strong>{{ baseline.profit_factor|default(0) }}</strong></p>
+    <p>Max drawdown: <strong>${{ baseline.max_drawdown|default(0) }}</strong></p>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><div><h2>Recommended Simulation</h2><small>Historical rows passing the proposed filters</small></div></div>
+    <p>Trades: <strong>{{ recommended.trades|default(0) }}</strong></p>
+    <p>Win rate: <strong>{{ recommended.win_rate|default(0) }}%</strong></p>
+    <p>Net P/L: <strong>${{ recommended.net_pnl|default(0) }}</strong></p>
+    <p>Average ROI: <strong>{{ recommended.avg_roi_pct|default(0) }}%</strong></p>
+    <p>Profit factor: <strong>{{ recommended.profit_factor|default(0) }}</strong></p>
+    <p>Max drawdown: <strong>${{ recommended.max_drawdown|default(0) }}</strong></p>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><div><h2>Recommended Settings</h2><small>Every change remains isolated to paper trading</small></div></div>
+  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:760px;">
+    <thead><tr style="color:#95a5bd;text-align:left;border-bottom:1px solid #263244;"><th style="padding:12px;">Setting</th><th>Current</th><th>Recommended</th><th>Direction</th><th>Reason</th></tr></thead>
+    <tbody>
+      {% for row in optimizer.recommendations %}
+      <tr style="border-bottom:1px solid #1f2a39;"><td style="padding:12px;font-weight:700;">{{ row.label }}</td><td>{{ row.current }}</td><td>{{ row.recommended }}</td><td>{{ row.direction|upper }}</td><td>{{ row.reason }}</td></tr>
+      {% else %}
+      <tr><td colspan="5" style="padding:18px;">The current settings are already the strongest candidate in this sample.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<div class="panel" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+  <form method="post" action="/strategy-optimizer/apply">
+    <input type="hidden" name="limit" value="{{ limit }}">
+    <input type="hidden" name="run_id" value="{{ optimizer.run_id }}">
+    {% for key, value in optimizer.recommended_settings.items() %}
+      {% if key in ['minimum_decision_score','minimum_wallet_quality','minimum_convergence','minimum_pressure','maximum_entry_price','minimum_execution_readiness','maximum_open_positions','maximum_market_exposure_pct','maximum_total_exposure_pct'] %}
+      <input type="hidden" name="{{ key }}" value="{{ value }}">
+      {% endif %}
+    {% endfor %}
+    <button type="submit" {% if not optimizer.apply_allowed %}disabled{% endif %} style="padding:12px 18px;border:0;border-radius:8px;font-weight:800;cursor:pointer;">Apply to Paper Trading</button>
+  </form>
+  <form method="post" action="/strategy-optimizer/rollback"><input type="hidden" name="limit" value="{{ limit }}"><button type="submit" style="padding:12px 18px;border-radius:8px;font-weight:700;cursor:pointer;">Rollback Last Change</button></form>
+  <strong style="color:#ffcc66;">LIVE TRADING: DISABLED</strong>
+</div>
+
+<div class="panel"><h2>Active Paper Settings</h2><pre style="white-space:pre-wrap;color:#cbd5e1;">{{ active_settings|tojson(indent=2) }}</pre></div>
+{% for note in optimizer.notes|default([]) %}<p style="color:#95a5bd;font-size:12px;">• {{ note }}</p>{% endfor %}
+{% endblock %}

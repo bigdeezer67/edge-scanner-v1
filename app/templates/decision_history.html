@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<header class="topbar">
+    <div>
+        <h1>Decision History</h1>
+        <p>Historical Nexora Decision Engine snapshots</p>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:16px;">
+        <a
+            href="/"
+            class="view-link"
+            style="font-weight:600;"
+        >
+            ← Dashboard
+        </a>
+
+        <div class="status">
+            <div class="status-dot"></div>
+
+            <div>
+                <strong>{{ total_decisions }}</strong><br>
+                <small>Snapshots Stored</small>
+            </div>
+        </div>
+    </div>
+</header>
+<div
+    style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+        gap:16px;
+        margin-bottom:20px;
+    "
+>
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Resolved Decisions</small>
+
+        <h2 style="margin:8px 0 0;">
+            {{ performance.resolved }}
+        </h2>
+    </div>
+
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Wins</small>
+
+        <h2 style="margin:8px 0 0;color:#00d084;">
+            {{ performance.wins }}
+        </h2>
+    </div>
+
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Losses</small>
+
+        <h2 style="margin:8px 0 0;color:#ff4d6d;">
+            {{ performance.losses }}
+        </h2>
+    </div>
+
+    <div class="panel" style="margin:0;">
+        <small style="color:#95a5bd;">Decision Accuracy</small>
+
+        <h2 style="margin:8px 0 0;">
+            {{ performance.accuracy }}%
+        </h2>
+    </div>
+</div>
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Accuracy by Grade</h2>
+            <small>
+                Shows whether higher Nexora grades perform better.
+            </small>
+        </div>
+    </div>
+
+    {% if performance.by_grade %}
+
+    <div
+        style="
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+            gap:14px;
+        "
+    >
+        {% for grade in performance.by_grade %}
+        <div
+            style="
+                background:#ffffff08;
+                padding:16px;
+                border-radius:12px;
+            "
+        >
+            <div
+                style="
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                "
+            >
+                <strong style="font-size:22px;">
+                    {{ grade.grade }}
+                </strong>
+
+                <span style="color:#00d084;font-weight:700;">
+                    {{ grade.accuracy }}%
+                </span>
+            </div>
+
+            <div
+                style="
+                    margin-top:12px;
+                    color:#95a5bd;
+                    font-size:13px;
+                "
+            >
+                {{ grade.wins }} wins from
+                {{ grade.decisions }} decisions
+            </div>
+
+            <div
+                style="
+                    height:8px;
+                    background:#1b2331;
+                    border-radius:999px;
+                    overflow:hidden;
+                    margin-top:12px;
+                "
+            >
+                <div
+                    style="
+                        width:{{ grade.accuracy }}%;
+                        height:100%;
+                        background:linear-gradient(
+                            90deg,
+                            #00d084,
+                            #4da3ff
+                        );
+                    "
+                ></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+
+    <div class="wallet-row">
+        <div>
+            Not enough resolved decisions for grade analysis yet.
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Decision Timeline</h2>
+            <small>
+                New snapshots are recorded when a signal updates.
+            </small>
+        </div>
+
+        <span>{{ decisions|length }} Displayed</span>
+    </div>
+
+    {% if decisions %}
+
+    <div style="overflow-x:auto;">
+        <table
+            style="
+                width:100%;
+                border-collapse:collapse;
+                min-width:1100px;
+            "
+        >
+            <thead>
+                <tr
+                    style="
+                        color:#95a5bd;
+                        font-size:12px;
+                        text-align:left;
+                        border-bottom:1px solid #263244;
+                    "
+                >
+                    <th style="padding:14px 12px;">Market</th>
+                    <th style="padding:14px 12px;">Outcome</th>
+                    <th style="padding:14px 12px;">Score</th>
+                    <th style="padding:14px 12px;">Grade</th>
+                    <th style="padding:14px 12px;">Action</th>
+                    <th style="padding:14px 12px;">Heat</th>
+                    <th style="padding:14px 12px;">Entry</th>
+                    <th style="padding:14px 12px;">Entry Value</th>
+                    <th style="padding:14px 12px;">Wallets</th>
+                    <th style="padding:14px 12px;">Pressure</th>
+                    <th style="padding:14px 12px;">Convergence</th>
+                    <th style="padding:14px 12px;">Result</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for decision in decisions %}
+
+                {% if decision.heat == "ELITE" %}
+                    {% set heat_color = "#ff4d6d" %}
+                {% elif decision.heat == "HOT" %}
+                    {% set heat_color = "#ff9f43" %}
+                {% elif decision.heat == "ACTIVE" %}
+                    {% set heat_color = "#ffd166" %}
+                {% elif decision.heat == "WATCH" %}
+                    {% set heat_color = "#4da3ff" %}
+                {% else %}
+                    {% set heat_color = "#95a5bd" %}
+                {% endif %}
+
+                <tr
+                    style="
+                        border-bottom:1px solid #1f2a39;
+                        font-size:13px;
+                    "
+                >
+                    <td style="padding:14px 12px;max-width:300px;">
+                        <div
+                            style="
+                                font-weight:700;
+                                overflow-wrap:anywhere;
+                            "
+                        >
+                            {{ decision.market_slug }}
+                        </div>
+
+                        <small style="color:#95a5bd;">
+                            {{ decision.signal_status }}
+                        </small>
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        <strong>
+                            {{ decision.recommended_outcome }}
+                        </strong>
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        <strong style="font-size:18px;">
+                            {{ decision.decision_score }}
+                        </strong>
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        <span
+                            style="
+                                background:#00d08422;
+                                color:#00d084;
+                                padding:5px 9px;
+                                border-radius:999px;
+                                font-weight:700;
+                            "
+                        >
+                            {{ decision.grade }}
+                        </span>
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ decision.action }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        <span
+                            style="
+                                color:{{ heat_color }};
+                                font-weight:700;
+                            "
+                        >
+                            {{ decision.heat }}
+                        </span>
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ "%.4f"|format(decision.entry_price or 0) }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ decision.entry_value }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ decision.wallet_count }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ decision.pressure_score }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {{ decision.convergence_score }}
+                    </td>
+
+                    <td style="padding:14px 12px;">
+                        {% if decision.was_correct == 1 %}
+                            <span style="color:#00d084;font-weight:700;">
+                                WON
+                            </span>
+                        {% elif decision.was_correct == 0 %}
+                            <span style="color:#ff4d6d;font-weight:700;">
+                                LOST
+                            </span>
+                        {% else %}
+                            <span style="color:#95a5bd;">
+                                PENDING
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="wallet-row">
+        <div>No decision snapshots have been recorded yet.</div>
+    </div>
+
+    {% endif %}
+</div>
+
+{% endblock %}
