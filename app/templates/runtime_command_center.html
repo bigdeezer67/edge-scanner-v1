@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/runtime_command_center.css') }}">
+<div class="runtime-shell" id="runtime-app">
+  <header class="runtime-header">
+    <div>
+      <a class="back-link" href="/">← Dashboard</a>
+      <h1>Runtime Command Center</h1>
+      <p>Live supervision and controlled operations for Nexora background workers.</p>
+    </div>
+    <div class="runtime-pill" id="manager-pill"><span></span><b>Connecting</b></div>
+  </header>
+
+  <section class="runtime-metrics">
+    <article><small>Runtime</small><strong id="metric-runtime">—</strong></article>
+    <article><small>Workers</small><strong id="metric-workers">—</strong></article>
+    <article><small>Healthy / Idle</small><strong id="metric-healthy">—</strong></article>
+    <article><small>Problems</small><strong id="metric-problems">—</strong></article>
+    <article><small>Uptime</small><strong id="metric-uptime">—</strong></article>
+  </section>
+
+  <section class="runtime-panel">
+    <div class="panel-title-row">
+      <div><h2>Worker Fleet</h2><p>Updates automatically every five seconds.</p></div>
+      <button class="secondary-button" id="refresh-runtime">Refresh now</button>
+    </div>
+    <div class="runtime-table-wrap">
+      <table class="runtime-table">
+        <thead><tr><th>Worker</th><th>Health</th><th>Last success</th><th>Avg duration</th><th>Runs</th><th>Errors</th><th>Work</th><th>Next run</th><th>Controls</th></tr></thead>
+        <tbody id="runtime-jobs"><tr><td colspan="9" class="empty-state">Loading runtime workers…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="runtime-grid">
+    <article class="runtime-panel">
+      <div class="panel-title-row"><div><h2>Runtime Audit</h2><p>Newest operational events first.</p></div><span id="audit-count" class="subtle-badge">0 events</span></div>
+      <div id="runtime-audit" class="audit-list"><div class="empty-state">Loading audit history…</div></div>
+    </article>
+    <article class="runtime-panel">
+      <h2>Health Guide</h2>
+      <div class="health-guide">
+        <div><span class="health-dot healthy"></span><b>Healthy</b><p>Running normally with recent useful activity.</p></div>
+        <div><span class="health-dot idle"></span><b>Idle</b><p>Alive, but no recent measurable work.</p></div>
+        <div><span class="health-dot starting"></span><b>Starting</b><p>Registered and waiting for its first heartbeat.</p></div>
+        <div><span class="health-dot stalled"></span><b>Stalled</b><p>Heartbeat is overdue or a run is taking too long.</p></div>
+        <div><span class="health-dot failed"></span><b>Failed</b><p>Latest execution raised an error.</p></div>
+        <div><span class="health-dot paused"></span><b>Paused</b><p>Stopped intentionally from this command center.</p></div>
+      </div>
+    </article>
+  </section>
+  <div id="runtime-toast" class="runtime-toast" role="status"></div>
+</div>
+<script src="{{ url_for('static', path='js/runtime_command_center.js') }}"></script>
+{% endblock %}
