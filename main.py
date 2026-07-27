@@ -15,6 +15,7 @@ from app.routers.intelligence import router as intelligence_router
 from app.routers.system import router as system_router
 from app.routers.research import router as research_router
 from app.routers.research_lab import router as research_lab_router
+from app.routers.market_intelligence import router as market_intelligence_router
 
 
 @asynccontextmanager
@@ -28,7 +29,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Nexora",
-    version="2.1",
+    version="2.2",
     lifespan=lifespan,
 )
 
@@ -40,6 +41,7 @@ app.include_router(intelligence_router)
 app.include_router(system_router)
 app.include_router(research_router)
 app.include_router(research_lab_router)
+app.include_router(market_intelligence_router)
 
 
 @app.get("/health")
@@ -48,7 +50,7 @@ def health():
     return {
         "status": "ok" if runtime["status"] == "ok" else "degraded",
         "app": "Nexora",
-        "version": "2.1",
+        "version": "2.2",
         "markets_loaded": len(CACHE["markets"]),
         "last_updated": CACHE["last_updated"],
         "error": CACHE["error"],

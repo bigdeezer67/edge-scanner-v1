@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/market_intelligence.css') }}">
+<div class="intel-shell">
+  <div class="intel-head"><div><div class="eyebrow">NEXORA PHASE 2A</div><h1>Market Intelligence</h1><p>Institutional memory built from every closed paper trade.</p></div><button id="runIntel">Run intelligence now</button></div>
+  <div id="intelStatus" class="status">Loading…</div>
+  <div class="metrics"><div><span>Feature records</span><strong id="featureCount">—</strong></div><div><span>Segments</span><strong id="segmentCount">—</strong></div><div><span>Alpha candidates</span><strong id="candidateCount">—</strong></div><div><span>Last run</span><strong id="lastRun">—</strong></div></div>
+  <section><h2>Alpha candidates</h2><div id="candidates" class="cards"></div></section>
+  <div class="grid"><section><h2>Top conditions</h2><div id="topSegments"></div></section><section><h2>Conditions to avoid</h2><div id="worstSegments"></div></section></div>
+</div>
+<script src="{{ url_for('static', path='js/market_intelligence.js') }}"></script>
+{% endblock %}
